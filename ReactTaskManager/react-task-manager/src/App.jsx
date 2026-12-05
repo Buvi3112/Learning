@@ -3,10 +3,12 @@ import Header from './components/Header';
 import Dashboard from './components/Dashboard';
 import TaskItem from './components/TaskItem';
 import { useState } from 'react';
+import TaskForm from './components/TaskForm';
 
 function App() {
   const [searchText, setSearchText] = useState('');
-  
+  const [selectedStatus, setStatus] = useState('All');
+  const [selectedPriority, setPriority] = useState('All');
   const [tasks, setTasks] = useState([{
   id: 1,
   title: 'Learn React Props',
@@ -28,8 +30,11 @@ function App() {
   priority: 'Low',
   status: 'Completed',
  }]);
- const filterTask = searchText.trim() === "" ? tasks : tasks.filter((t) => t.title.toLowerCase().includes(searchText.trim().toLowerCase()))
- const totalTasks = tasks.length;
+ const filterTask = tasks.filter((t) => (((searchText.trim() !== "" && t.title.toLowerCase().includes(searchText.trim().toLowerCase())) || searchText.trim() === "") && 
+                                          (t.status === selectedStatus || selectedStatus === "All") && 
+                                          (selectedPriority === "All" || t.priority === selectedPriority)))
+ console.log(filterTask)
+                    const totalTasks = tasks.length;
  const pendingTasks = tasks.filter((t) => t.status === "Pending").length;
  const completedTasks = tasks.filter((t) => t.status === "Completed").length;
  const inProgressTasks = tasks.filter((t) => t.status === "In Progress").length;
@@ -45,9 +50,6 @@ function App() {
   }
   function handleSearch(e){
     setSearchText(e.target.value);
-    console.log(e.target.value.trim() === "")
-    console.log(filterTask.length)
-    //setFilterTask(newTask)
   }
   function handleStatus(key){
     const newTask = tasks.map((a) => {
@@ -71,7 +73,22 @@ function App() {
         handleStatus={() => handleStatus(t.id)}
       />);
   }
-  
+  function handleSearchStatus(e){
+    setStatus(e.target.value)
+  }
+  function handleSearchPriority(e){
+    setPriority(e.target.value)
+  }
+  function handleAddTask(newTask){
+    const addTask = {
+      ...newTask,
+      id : crypto.randomUUID()
+    }
+    setTasks(prevTask => [
+      ...prevTask,
+      addTask
+    ])
+  }
   return (
     <div>
       <Header header="header"/>
@@ -85,7 +102,20 @@ function App() {
       <div className='searchContainer'>
         <input type="search" onChange={handleSearch} name="searchText" value={searchText} placeholder='Search Tasks' aria-label="Search"/>
       </div>
+      <select name="selectedStatus" value={selectedStatus} onChange={handleSearchStatus}>
+        <option value='All'>All Status</option>
+        <option value='In Progress'>In Progress</option>
+        <option value='Pending'>Pending</option>
+        <option value='Completed'>Completed</option>
+      </select>
+      <select name="selectedPriority" value={selectedPriority} onChange={handleSearchPriority}>
+        <option value='All'>All Priorities</option>
+        <option value='Low'>Low</option>
+        <option value='Medium'>Medium</option>
+        <option value='High'>High</option>
+      </select>
       <button onClick={handleClick}>Mark First Task Completed</button>
+      <TaskForm handleAddTask={handleAddTask}/>
 
       { (filterTask.length <= 0) ? <p>No tasks found</p> : TaskList(filterTask)}
     </div>
