@@ -1,5 +1,5 @@
-import { useState } from "react";
-export default function TaskForm({handleAddTask}){
+import { useState, useEffect } from "react";
+export default function TaskForm({handleAddTask, handleCancelEdit, editTask, handleEditTask}){
     const [form, setForm] = useState({
         title:"",
         description:"",
@@ -12,6 +12,23 @@ export default function TaskForm({handleAddTask}){
         priority:"",
         status:""
     })
+    useEffect(() => {
+        if (editTask === null){
+            setForm({
+                title:"",
+                description:"",
+                priority:"Medium",
+                status:"Pending"
+            })
+        }else {
+            setForm({
+                title: editTask.title,
+                description: editTask.description,
+                priority: editTask.priority,
+                status: editTask.status
+            })
+        }
+    }, [editTask])
     function handleChange(e){
         const {name, value} = e.target;
         setForm({
@@ -54,13 +71,17 @@ export default function TaskForm({handleAddTask}){
         if (Object.values(err).some((m) => m.trim() !== "")){
            return;
         }
-        handleAddTask(form);
+        if (editTask === null){
+            handleAddTask(form);
+        }else{
+            handleEditTask(form)
+        }
     }
     return (
         <form onSubmit={submitForm}>
             <div className="form-header">
                 <button type="button" onClick={handleBackForm}>&lsaquo;</button>
-                <h2>Create New Task</h2><br/>
+                {editTask === null ? <h2>Create New Task</h2> : <h2>Edit Task</h2>}<br/>
                 <p>Assign a clear Objective and set expectations for your team</p>
             </div>
     
@@ -83,7 +104,7 @@ export default function TaskForm({handleAddTask}){
                 <option value="Completed">Completed</option>
             </select><br/>
             <button type="button" onClick={handleReset}>Cancel</button>
-            <button type="submit">Create Task</button>
+            {editTask === null ? <button type="submit">Create Task</button> : <button type="submit">Update Task</button>}
         </form>
     );
 }

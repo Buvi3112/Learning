@@ -9,6 +9,7 @@ function App() {
   const [searchText, setSearchText] = useState('');
   const [selectedStatus, setStatus] = useState('All');
   const [selectedPriority, setPriority] = useState('All');
+  const [editingTask, setEditingTask] = useState(null);
   const [tasks, setTasks] = useState([{
   id: 1,
   title: 'Learn React Props',
@@ -61,6 +62,10 @@ function App() {
     })
     setTasks(newTask)
   }
+  function handleEdit(id){
+    const editTask = tasks.find((t) => t.id === id)
+    setEditingTask(editTask)
+  }
   function TaskList(taskList){
   return taskList.map((t)=>
       <TaskItem
@@ -71,6 +76,7 @@ function App() {
         priority={t.priority}
         status={t.status}
         handleStatus={() => handleStatus(t.id)}
+        handleEdit={() => handleEdit(t.id)}
       />);
   }
   function handleSearchStatus(e){
@@ -88,6 +94,27 @@ function App() {
       ...prevTask,
       addTask
     ])
+  }
+  function handleCancelEdit(){
+
+  }
+  function handleEditTask(updateTask){
+    const editTask = {...tasks}
+    // const editTask = tasks.filter((t) => t.id === editingTask.id)
+    //                    .map((t) => {
+    //                       t.id = t.id,
+    //                       t.title = updateTask.title,
+    //                       t.description = updateTask.description,
+    //                       t.priority = updateTask.priority,
+    //                       t.status = updateTask.status
+    //                    })
+    setTasks(prevTask => prevTask.map((t) => {
+      if (t.id === editingTask.id){
+        return {...t, title:updateTask.title, description:updateTask.description, priority:updateTask.priority, status:updateTask.status}
+      }else{
+        return {...t}
+      }
+    }))
   }
   return (
     <div>
@@ -115,7 +142,7 @@ function App() {
         <option value='High'>High</option>
       </select>
       <button onClick={handleClick}>Mark First Task Completed</button>
-      <TaskForm handleAddTask={handleAddTask}/>
+      <TaskForm handleAddTask={handleAddTask} editTask={editingTask} handleCancelEdit={handleCancelEdit} handleEditTask={handleEditTask}/>
 
       { (filterTask.length <= 0) ? <p>No tasks found</p> : TaskList(filterTask)}
     </div>
