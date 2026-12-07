@@ -77,6 +77,7 @@ function App() {
         status={t.status}
         handleStatus={() => handleStatus(t.id)}
         handleEdit={() => handleEdit(t.id)}
+        handleDeleteTask={() => handleDeleteTask(t.id)}
       />);
   }
   function handleSearchStatus(e){
@@ -96,25 +97,23 @@ function App() {
     ])
   }
   function handleCancelEdit(){
-
+    setEditingTask(null);
   }
   function handleEditTask(updateTask){
-    const editTask = {...tasks}
-    // const editTask = tasks.filter((t) => t.id === editingTask.id)
-    //                    .map((t) => {
-    //                       t.id = t.id,
-    //                       t.title = updateTask.title,
-    //                       t.description = updateTask.description,
-    //                       t.priority = updateTask.priority,
-    //                       t.status = updateTask.status
-    //                    })
     setTasks(prevTask => prevTask.map((t) => {
       if (t.id === editingTask.id){
-        return {...t, title:updateTask.title, description:updateTask.description, priority:updateTask.priority, status:updateTask.status}
+        return {...t, ...updateTask}
       }else{
-        return {...t}
+        return t;
       }
     }))
+    setEditingTask(null);
+  }
+  function handleDeleteTask(id){
+    let value = window.confirm("Are you sure you want to delete this task "+id);
+    if (value){
+        setTasks(prevTask => prevTask.filter(t => t.id !== id));
+    }
   }
   return (
     <div>

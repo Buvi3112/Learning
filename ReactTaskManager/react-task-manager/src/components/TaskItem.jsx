@@ -1,4 +1,4 @@
-export default function TaskItem({title, description, priority, status, taskitem, handleStatus, handleEdit}){
+export default function TaskItem({title, description, priority, status, taskitem, handleStatus, handleEdit, handleDeleteTask}){
     return (
         <div className={taskitem}>
           <h3>{title}</h3>
@@ -7,6 +7,7 @@ export default function TaskItem({title, description, priority, status, taskitem
           <label><b>Status : </b>{status}</label>
           { status !== "Completed" && <button onClick={handleStatus}>Change Status</button>}
           <button onClick={handleEdit}>Edit</button>
+          <button onClick={handleDeleteTask}>Delete</button>
         </div>
     );
 }

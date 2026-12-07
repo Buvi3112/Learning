@@ -13,6 +13,12 @@ export default function TaskForm({handleAddTask, handleCancelEdit, editTask, han
         status:""
     })
     useEffect(() => {
+        setErrors({
+            title:"",
+            description:"",
+            priority:"",
+            status:""
+        })
         if (editTask === null){
             setForm({
                 title:"",
@@ -58,6 +64,9 @@ export default function TaskForm({handleAddTask, handleCancelEdit, editTask, han
         priority:"",
         status:""
         })
+        if (editTask !== null){
+            handleCancelEdit();
+        }  
     }
     function submitForm(e){
         e.preventDefault();
