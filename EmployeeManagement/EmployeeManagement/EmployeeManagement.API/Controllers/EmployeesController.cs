@@ -1,4 +1,5 @@
-﻿using EmployeeManagement.API.Interfaces;
+﻿using EmployeeManagement.API.DTOs;
+using EmployeeManagement.API.Interfaces;
 using EmployeeManagement.API.Models;
 using Microsoft.AspNetCore.Mvc;
 
@@ -23,36 +24,33 @@ namespace EmployeeManagement.API.Controllers
                 ];
 
         [HttpGet]
-        public IActionResult GetAllEmployees()
+        public async Task<IActionResult> GetAllEmployees()
         {
-            return Ok(employees);
+            return Ok(await _employeeService.GetAllEmployeesAsync());
         }
 
         [HttpGet("{id}")]
-        public IActionResult GetEmployeeById(int id)
+        public async Task<IActionResult> GetEmployeeById(int id)
         {
-            Employee? emp = employees.FirstOrDefault(e => e.Id == id);
+            var emp = await _employeeService.GetEmployeeByIdAsync(id);
             return emp == null ? NotFound() : Ok(emp);
         }
 
         [HttpPost]
-        public IActionResult CreateEmployees([FromBody] Employee employee)
+        public async Task<IActionResult> CreateEmployees([FromBody] CreateEmployeeDto createEmployeeDto)
         {
-                if (_employeeService.IsValidExperience(employee)) {
-                    employee.Id = employees.Max(e => e.Id) + 1;
-                    employees.Add(employee);
-                    return CreatedAtAction(
-                        actionName: nameof(GetEmployeeById),
-                        routeValues: new { id = employee.Id },
-                        value: employee
-                        );
-                }
-                else {
-                    return BadRequest(new
-                    {
-                        message = "Employee experience cannot exceed the maximum possible experience based on age."
-                    });
-                }
+            var result = await _employeeService.AddEmployeeAsync(createEmployeeDto);
+            if (result.Success)
+            {
+                return CreatedAtAction(
+                         actionName: nameof(GetEmployeeById),
+                         routeValues: new { id = result.Data!.Id },
+                         value: result.Data
+                         );
+            }
+            else {
+                return BadRequest(result.ErrorMessage);
+            }
         }
     }
 }

@@ -1,3 +1,9 @@
+body {
+  background-color: #f4f6f9;
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+
 #root {
   max-width: 1200px;
   margin: 0 auto;
@@ -6,6 +12,11 @@
 
 h1 {
   color: #2563eb;
+}
+
+.header h2 {
+  color: #2563eb;
+  margin: 0;
 }
 
 .task-item-inprogress {
@@ -31,17 +42,78 @@ h1 {
 }
 
 .header{
-  padding: 10px;
-  border-bottom: 2px solid chocolate;
-  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 10px;
+  border-bottom: 2px solid #2563eb;
+  margin-bottom: 20px;
 }
 
 .dashboard{
-  padding: 5px;
+  padding: 10px;
   margin: 10px;
+}
+.dashboard h2{
+  text-align: center;
+  margin-bottom: 20px;
+}
+.dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.dashboard-card {
+  background-color: white;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.dashboard-card h3 {
+  margin: 0;
+  color: #555;
+  font-size: 16px;
+}
+
+.dashboard-card p {
+  font-size: 28px;
+  font-weight: bold;
+  margin: 15px 0 0;
+}
+
+.total-card {
+  border-top: 4px solid #2563eb;
+}
+
+.progress-card {
+  border-top: 4px solid #0ea5e9;
+}
+
+.pending-card {
+  border-top: 4px solid #f59e0b;
+}
+
+.completed-card {
+  border-top: 4px solid #16a34a;
 }
 
 .searchContainer{
-  border: 1px black;
+  border: 1px solid black;
   border-radius: 10px;
+  padding: 15px;
+}
+
+@media (max-width: 768px) {
+  .dashboard-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-cards {
+    grid-template-columns: 1fr;
+  }
 }

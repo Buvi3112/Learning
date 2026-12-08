@@ -1,5 +1,7 @@
+using EmployeeManagement.API.Data;
 using EmployeeManagement.API.Interfaces;
 using EmployeeManagement.API.Services;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +13,11 @@ builder.Services.AddAuthorization();
 builder.Services.AddOpenApi();
 builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<IEmployeeService, EmployeeService>();
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(
+            builder.Configuration.GetConnectionString("DefaultConnection")
+        )
+);
 
 var app = builder.Build();
 
