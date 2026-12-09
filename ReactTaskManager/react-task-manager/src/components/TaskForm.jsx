@@ -37,18 +37,15 @@ export default function TaskForm({handleAddTask, handleCancelEdit, editTask, han
     }, [editTask])
     function handleChange(e){
         const {name, value} = e.target;
-        setForm({
-            ...form,
+        setForm(prevForm =>   ({
+            ...prevForm,
             [name] : value
-        })
+        }))
         let err = {...error}
         if (name === "title" || name === "description"){
             err[name] = value.trim() === "" ? (name == "title" ? "Title" : "Description") + " is Required" : ""
         }
         setErrors(err);     
-    }
-    function handleBackForm(e){
-        e.preventDefault();
     }
     function handleReset(e){
         e.preventDefault();
@@ -63,10 +60,9 @@ export default function TaskForm({handleAddTask, handleCancelEdit, editTask, han
         description:"",
         priority:"",
         status:""
-        })
-        if (editTask !== null){
-            handleCancelEdit();
-        }  
+        })  
+        handleCancelEdit();
+        
     }
     function submitForm(e){
         e.preventDefault();
@@ -87,33 +83,46 @@ export default function TaskForm({handleAddTask, handleCancelEdit, editTask, han
         }
     }
     return (
-        <form onSubmit={submitForm}>
+        <form className="task-form" onSubmit={submitForm}>
             <div className="form-header">
-                <button type="button" onClick={handleBackForm}>&lsaquo;</button>
-                {editTask === null ? <h2>Create New Task</h2> : <h2>Edit Task</h2>}<br/>
+                {editTask === null ? <h2>Create New Task</h2> : <h2>Edit Task</h2>}
                 <p>Assign a clear Objective and set expectations for your team</p>
             </div>
-    
-            <label htmlFor="title">Task Title : </label>
-            <input type="text" id="title" onChange={handleChange} name="title" value={form.title} placeholder="eg: Follow up with Lead"/><br/>
-            { error.title !== "" && <p>{error.title}</p>}
-            <label htmlFor="description">Description : </label>
-            <textarea id="description" name="description" onChange={handleChange} value={form.description}></textarea><br/>
-            { error.description !== "" && <p>{error.description}</p>}
-            <label htmlFor="priority">Priority Level : </label>
-            <select id="priority" name="priority" onChange={handleChange} value={form.priority}>
+            <div className="form-group">
+               <label htmlFor="title">Task Title : </label>
+               <input type="text" id="title" onChange={handleChange} name="title" value={form.title} placeholder="eg: Follow up with Lead"/>
+               { error.title !== "" && <p className="form-error">{error.title}</p>}
+            </div>
+            <div className="form-group">
+              <label htmlFor="description">Description : </label>
+              <textarea id="description" name="description" onChange={handleChange} value={form.description}></textarea>
+              { error.description !== "" && <p className="form-error">{error.description}</p>}
+            </div>
+              
+            <div className="form-group">
+              <label htmlFor="priority">Priority Level : </label>
+              <select id="priority" name="priority" onChange={handleChange} value={form.priority}>
                 <option value="High">High</option>
                 <option value="Medium">Medium</option>
                 <option value="Low">Low</option>
-            </select><br/>
-            <label htmlFor="status">Initial Status : </label>
-            <select id="status" name="status" onChange={handleChange} value={form.status}>
+              </select>
+              { error.priority !== "" && <p className="form-error">{error.priority}</p>}
+            </div>
+              
+            <div className="form-group">
+               <label htmlFor="status">Initial Status : </label>
+               <select id="status" name="status" onChange={handleChange} value={form.status}>
                 <option value="In Progress">In Progress</option>
                 <option value="Pending">Pending</option>
                 <option value="Completed">Completed</option>
-            </select><br/>
-            <button type="button" onClick={handleReset}>Cancel</button>
-            {editTask === null ? <button type="submit">Create Task</button> : <button type="submit">Update Task</button>}
+              </select>
+              { error.status !== "" && <p className="form-error">{error.status}</p>}
+            </div>
+              
+            <div className="form-actions">
+              <button type="button" className="form-cancel" onClick={handleCancelEdit}>Cancel</button>
+              {editTask === null ? <button className="form-submit" type="submit">Create Task</button> : <button className="form-submit" type="submit">Update Task</button>}
+            </div>
         </form>
     );
 }

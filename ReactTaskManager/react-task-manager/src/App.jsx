@@ -4,12 +4,14 @@ import Dashboard from './components/Dashboard';
 import TaskItem from './components/TaskItem';
 import { useEffect, useState } from 'react';
 import TaskForm from './components/TaskForm';
+import Modal from './components/Modal';
 
 function App() {
   const [searchText, setSearchText] = useState('');
   const [selectedStatus, setStatus] = useState('All');
   const [selectedPriority, setPriority] = useState('All');
   const [editingTask, setEditingTask] = useState(null);
+  const [isFormOpen, setIsFormOpen] = useState(false);
   const [tasks, setTasks] = useState(() => {
     
     let staticTask = [{
@@ -46,21 +48,10 @@ function App() {
  const filterTask = tasks.filter((t) => (((searchText.trim() !== "" && t.title.toLowerCase().includes(searchText.trim().toLowerCase())) || searchText.trim() === "") && 
                                           (t.status === selectedStatus || selectedStatus === "All") && 
                                           (selectedPriority === "All" || t.priority === selectedPriority)))
- console.log(filterTask)
                     const totalTasks = tasks.length;
  const pendingTasks = tasks.filter((t) => t.status === "Pending").length;
  const completedTasks = tasks.filter((t) => t.status === "Completed").length;
  const inProgressTasks = tasks.filter((t) => t.status === "In Progress").length;
- function handleClick(){
-    const newTask = tasks.map((a) => {
-      if (a.id === 1){
-        return {...a, status:"Completed"};
-      }else{
-        return a;
-      }
-    })
-    setTasks(newTask)
-  }
   function handleSearch(e){
     setSearchText(e.target.value);
   }
@@ -76,7 +67,8 @@ function App() {
   }
   function handleEdit(id){
     const editTask = tasks.find((t) => t.id === id)
-    setEditingTask(editTask)
+    setEditingTask(editTask);
+    setIsFormOpen(true);
   }
   function TaskList(taskList){
   return taskList.map((t)=>
@@ -107,9 +99,11 @@ function App() {
       ...prevTask,
       addTask
     ])
+    setIsFormOpen(false);
   }
   function handleCancelEdit(){
     setEditingTask(null);
+    setIsFormOpen(false);
   }
   function handleEditTask(updateTask){
     setTasks(prevTask => prevTask.map((t) => {
@@ -120,6 +114,7 @@ function App() {
       }
     }))
     setEditingTask(null);
+    setIsFormOpen(false);
   }
   function handleDeleteTask(id){
     let value = window.confirm("Are you sure you want to delete this task "+id);
@@ -140,20 +135,26 @@ function App() {
       <div className='searchContainer'>
         <input type="search" onChange={handleSearch} name="searchText" value={searchText} placeholder='Search Tasks' aria-label="Search"/>
       </div>
-      <select name="selectedStatus" value={selectedStatus} onChange={handleSearchStatus}>
-        <option value='All'>All Status</option>
-        <option value='In Progress'>In Progress</option>
-        <option value='Pending'>Pending</option>
-        <option value='Completed'>Completed</option>
-      </select>
-      <select name="selectedPriority" value={selectedPriority} onChange={handleSearchPriority}>
-        <option value='All'>All Priorities</option>
-        <option value='Low'>Low</option>
-        <option value='Medium'>Medium</option>
-        <option value='High'>High</option>
-      </select>
-      <button onClick={handleClick}>Mark First Task Completed</button>
+      <div className='filterControls'>
+        <select name="selectedStatus" value={selectedStatus} onChange={handleSearchStatus}>
+          <option value='All'>All Status</option>
+          <option value='In Progress'>In Progress</option>
+          <option value='Pending'>Pending</option>
+          <option value='Completed'>Completed</option>
+        </select>
+        <select name="selectedPriority" value={selectedPriority} onChange={handleSearchPriority}>
+          <option value='All'>All Priorities</option>
+          <option value='Low'>Low</option>
+          <option value='Medium'>Medium</option>
+          <option value='High'>High</option>
+        </select>
+      </div>
+      <button className='create-task-btn' onClick={() => {setIsFormOpen(true);setEditingTask(null);}}>
+        Create New Task
+      </button>
+      <Modal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)}>
       <TaskForm handleAddTask={handleAddTask} editTask={editingTask} handleCancelEdit={handleCancelEdit} handleEditTask={handleEditTask}/>
+      </Modal>
 
       { (filterTask.length <= 0) ? <p>No tasks found</p> : TaskList(filterTask)}
     </div>
