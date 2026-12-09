@@ -52,5 +52,26 @@ namespace EmployeeManagement.API.Controllers
                 return BadRequest(result.ErrorMessage);
             }
         }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateEmployee(int id, UpdateEmployeeDto employeeDto)
+        {
+            var result = await _employeeService.UpdateEmployeeAsync(id, employeeDto);
+            if (result.Success)
+            {
+                return Ok(result.Data);
+            }
+            return StatusCode(result.StatusCode, result.ErrorMessage);
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteEmployee(int id) { 
+            var result = await _employeeService.DeleteEmployeeAsync(id);
+            if (result.Success)
+            {
+                return Ok(result.Data);
+            }
+            return StatusCode(result.StatusCode, result.ErrorMessage);
+        }
     }
 }

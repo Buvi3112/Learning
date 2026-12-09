@@ -11,6 +11,10 @@ namespace EmployeeManagement.API.Interfaces
 
         Task<ServiceResult<EmployeeResponseDto>> AddEmployeeAsync(CreateEmployeeDto employeeDto);
 
+        Task<ServiceResult<EmployeeResponseDto>> UpdateEmployeeAsync(int id, UpdateEmployeeDto employeeDto);
+
+        Task<ServiceResult<bool>> DeleteEmployeeAsync(int id);
+
         bool IsValidExperience(Employee employee);
         
     }

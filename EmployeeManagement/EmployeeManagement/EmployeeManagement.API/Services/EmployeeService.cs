@@ -65,6 +65,7 @@ namespace EmployeeManagement.API.Services
                 return new ServiceResult<EmployeeResponseDto>
                 {
                     Success = true,
+                    StatusCode = 201,
                     Data = new EmployeeResponseDto
                     {
                         Id = employee.Id,
@@ -82,7 +83,78 @@ namespace EmployeeManagement.API.Services
                 return new ServiceResult<EmployeeResponseDto>
                 {
                     Success = false,
+                    StatusCode = 400,
                     ErrorMessage = "Employee experience cannot exceed the maximum possible experience based on age."
+                };
+            }
+        }
+
+        public async Task<ServiceResult<EmployeeResponseDto>> UpdateEmployeeAsync(int id, UpdateEmployeeDto employeeDto)
+        {
+            var employee = await _context.Employees.FindAsync(id);
+
+            if (employee == null) {
+                return new ServiceResult<EmployeeResponseDto>
+                {
+                    Success = false,
+                    StatusCode = 404,
+                    ErrorMessage = "Employee not found."
+                };
+            }
+
+            employee.Name = employeeDto.Name;
+            employee.Age = employeeDto.Age;
+            employee.Department = employeeDto.Department;
+            employee.Experience = employeeDto.Experience;
+            employee.BasicSalary = employeeDto.BasicSalary;
+
+            if (IsValidExperience(employee)) 
+            { 
+                await _context.SaveChangesAsync();
+                return new ServiceResult<EmployeeResponseDto>
+                {
+                    Success = true,
+                    StatusCode = 200,
+                    Data = new EmployeeResponseDto
+                    {
+                        Id = employee.Id,
+                        Name = employee.Name,
+                        Department = employee.Department,
+                        Experience = employee.Experience,
+                        BasicSalary = employee.BasicSalary,
+                    }
+                };
+            }
+            else
+            {
+                return new ServiceResult<EmployeeResponseDto>
+                {
+                    Success = false,
+                    StatusCode = 400,
+                    ErrorMessage = "Employee experience cannot exceed the maximum possible experience based on age."
+                };
+            }
+        }
+
+        public async Task<ServiceResult<bool>> DeleteEmployeeAsync(int id) { 
+            var employee = await _context.Employees.FindAsync(id);
+
+            if (employee == null)
+            {
+                return new ServiceResult<bool> { 
+                    Success = false,
+                    StatusCode = 404,
+                    ErrorMessage = "Employee not Found"
+                };
+            }
+            else { 
+                _context.Employees.Remove(employee);
+                await _context.SaveChangesAsync();
+                return new ServiceResult<bool>
+                {
+                    Success = true,
+                    StatusCode = 200,
+                    Data = true
                 };
             }
         }
