@@ -1,0 +1,49 @@
+@if (employees.length <= 0) {
+    <p> No Employees Found </p>
+}
+@else{
+<table>
+    <tr>
+        <th>
+            Id
+        </th>
+        <th>
+            Name
+        </th>
+        <th>
+            Age
+        </th>
+        <th>
+            Department
+        </th>
+        <th>
+            Experience
+        </th>
+        <th>
+            Basic Salary
+        </th>
+    </tr>
+    @for(emp of employees; track emp.id){
+        <tr>
+            <td>
+                {{emp.id}}
+            </td>
+            <td>
+                {{emp.name}}
+            </td>
+            <td>
+                {{emp.age}}
+            </td>
+            <td>
+                {{emp.department}}
+            </td>
+            <td>
+                {{emp.experience}}
+            </td>
+            <td>
+                {{emp.basicSalary}}
+            </td>
+        </tr>
+    }
+</table>
+}
