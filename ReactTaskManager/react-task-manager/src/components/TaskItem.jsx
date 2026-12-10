@@ -1,4 +1,6 @@
-export default function TaskItem({title, description, priority, status, handleStatus, handleEdit, handleDeleteTask}){
+import {memo} from 'react';
+
+function TaskItem({id, title, description, priority, status, handleStatus, handleEdit, handleDeleteTask}){
     return (
         <div className="task-card">
           <h3>{title}</h3>
@@ -9,14 +11,16 @@ export default function TaskItem({title, description, priority, status, handleSt
           </div>
           <div className="task-actions">
             { status !== "Completed" && 
-                <button className="status-btn" onClick={handleStatus}>
+                <button className="status-btn" onClick={() => handleStatus(id)}>
                     Change Status
                 </button>
             }
-            <button type="button" className="edit-btn" onClick={handleEdit}>Edit</button>
-            <button type="button" className="delete-btn" onClick={handleDeleteTask}>Delete</button>
+            <button type="button" className="edit-btn" onClick={() => handleEdit(id)}>Edit</button>
+            <button type="button" className="delete-btn" onClick={() => handleDeleteTask(id)}>Delete</button>
           </div>
           
         </div>
     );
 }
+
+export default memo(TaskItem);

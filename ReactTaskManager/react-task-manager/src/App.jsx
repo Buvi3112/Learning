@@ -2,10 +2,11 @@ import './App.css';
 import Header from './components/Header';
 import Dashboard from './components/Dashboard';
 import TaskItem from './components/TaskItem';
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useCallback } from 'react';
 import TaskForm from './components/TaskForm';
 import Modal from './components/Modal';
 import useTasks from './hooks/useTasks';
+import TaskList from './components/TaskList';
 
 function App() {
   const [searchText, setSearchText] = useState('');
@@ -35,44 +36,26 @@ function App() {
       return acc;
     }, {totalTasks : 0, pendingTasks : 0, completedTasks :0, inProgressTasks :0});
   }, [tasks])
-
   const {totalTasks , pendingTasks , completedTasks , inProgressTasks} = dashboardCount;
-//  const totalTasks = tasks.length;
-//  const pendingTasks = tasks.filter((t) => t.status === "Pending").length;
-//  const completedTasks = tasks.filter((t) => t.status === "Completed").length;
-//  const inProgressTasks = tasks.filter((t) => t.status === "In Progress").length;
+
   function handleSearch(e){
     setSearchText(e.target.value);
   }
-  function handleStatus(key){
-    const newTask = tasks.map((a) => {
-      if (a.id === key){
+  const handleStatus = useCallback((key) => {
+    setTasks(prevTask => prevTask.map((a) => {
+      if (a.id === key && a.status !== "Completed"){
         return {...a, status:a.status === "Pending" ? "In Progress" : "Completed"};
       }else{
         return a;
       }
-    })
-    setTasks(newTask)
-  }
-  function handleEdit(id){
+    }))
+  }, [])
+  const handleEdit = useCallback((id) => {
     const editTask = tasks.find((t) => t.id === id)
     setEditingTask(editTask);
     setIsFormOpen(true);
-  }
-  function TaskList(taskList){
-  return taskList.map((t)=>
-      <TaskItem
-        taskitem={t.status === "In Progress" ? 'task-item-inprogress' : t.status === "Pending" ? 'task-item-pending' : 'task-item-completed'}
-        key={t.id}
-        title={t.title}
-        description={t.description}
-        priority={t.priority}
-        status={t.status}
-        handleStatus={() => handleStatus(t.id)}
-        handleEdit={() => handleEdit(t.id)}
-        handleDeleteTask={() => handleDeleteTask(t.id)}
-      />);
-  }
+  },[tasks]);
+  
   function handleSearchStatus(e){
     setStatus(e.target.value)
   }
@@ -105,12 +88,13 @@ function App() {
     setEditingTask(null);
     setIsFormOpen(false);
   }
-  function handleDeleteTask(id){
+  const handleDeleteTask = useCallback((id) => {
     let value = window.confirm("Are you sure you want to delete this task "+id);
     if (value){
-        setTasks(prevTask => prevTask.filter(t => t.id !== id));
+      setTasks(prevTask => prevTask.filter(t => t.id !== id));
     }
-  }
+  }, [])
+  
   return (
     <div>
       <Header header="header"/>
@@ -145,7 +129,7 @@ function App() {
       <TaskForm handleAddTask={handleAddTask} editTask={editingTask} handleCancelEdit={handleCancelEdit} handleEditTask={handleEditTask}/>
       </Modal>
 
-      { (filterTask.length <= 0) ? <p>No tasks found</p> : TaskList(filterTask)}
+      { (filterTask.length <= 0) ? <p>No tasks found</p> : <TaskList taskList={filterTask} handleStatus={handleStatus} handleEdit={handleEdit} handleDeleteTask={handleDeleteTask}></TaskList>}
     </div>
   );
 }
