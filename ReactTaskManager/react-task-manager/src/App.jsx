@@ -2,7 +2,7 @@ import './App.css';
 import Header from './components/Header';
 import Dashboard from './components/Dashboard';
 import TaskItem from './components/TaskItem';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import TaskForm from './components/TaskForm';
 import Modal from './components/Modal';
 import useTasks from './hooks/useTasks';
@@ -14,14 +14,33 @@ function App() {
   const [editingTask, setEditingTask] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const { tasks, setTasks} = useTasks();
+
+  const filterTask = useMemo(() => {
+    return tasks.filter((t) => {
+      const taskSearchResult = (searchText.trim() !== "" && t.title.toLowerCase().includes(searchText.trim().toLowerCase())) || searchText.trim() === "";
+      const statusSearchResult = t.status === selectedStatus || selectedStatus === "All";
+      const prioritySearchResult = selectedPriority === "All" || t.priority === selectedPriority;
+
+      return taskSearchResult && statusSearchResult && prioritySearchResult;
+    })  
+  }, [tasks,searchText,selectedStatus,selectedPriority])
   
- const filterTask = tasks.filter((t) => (((searchText.trim() !== "" && t.title.toLowerCase().includes(searchText.trim().toLowerCase())) || searchText.trim() === "") && 
-                                          (t.status === selectedStatus || selectedStatus === "All") && 
-                                          (selectedPriority === "All" || t.priority === selectedPriority)))
-                    const totalTasks = tasks.length;
- const pendingTasks = tasks.filter((t) => t.status === "Pending").length;
- const completedTasks = tasks.filter((t) => t.status === "Completed").length;
- const inProgressTasks = tasks.filter((t) => t.status === "In Progress").length;
+  const dashboardCount = useMemo(() => {
+    return tasks.reduce((acc, t) => {
+      acc.pendingTasks = t.status === "Pending" ? (acc.pendingTasks + 1) : acc.pendingTasks;
+      acc.completedTasks = t.status === "Completed" ? (acc.completedTasks + 1) : acc.completedTasks;
+      acc.inProgressTasks = t.status === "In Progress" ? (acc.inProgressTasks + 1) : acc.inProgressTasks;
+      acc.totalTasks += 1;
+
+      return acc;
+    }, {totalTasks : 0, pendingTasks : 0, completedTasks :0, inProgressTasks :0});
+  }, [tasks])
+
+  const {totalTasks , pendingTasks , completedTasks , inProgressTasks} = dashboardCount;
+//  const totalTasks = tasks.length;
+//  const pendingTasks = tasks.filter((t) => t.status === "Pending").length;
+//  const completedTasks = tasks.filter((t) => t.status === "Completed").length;
+//  const inProgressTasks = tasks.filter((t) => t.status === "In Progress").length;
   function handleSearch(e){
     setSearchText(e.target.value);
   }
