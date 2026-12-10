@@ -1,7 +1,37 @@
-import { useEffect, useState } from 'react';
+import { useReducer, useEffect } from 'react';
+
+
+
+function tasksReducer(state, action){
+    switch(action.type){
+        case 'ADD-TASK':
+            return [...state, action.payload];
+
+        case 'EDIT-TASK':
+            return state.map((s) => {
+                return s.id === action.payload.id ? {...s, ...action.payload} : s;
+            })
+        
+        case 'DELETE-TASK':
+            return state.filter((s) => s.id !== action.payload);
+
+        case 'CHANGE-STATUS':
+            return state.map((s) => {
+                if (s.id === action.payload && s.status !== "Completed"){
+                    return {...s, status:s.status === "Pending" ? "In Progress" : "Completed"};
+                }else{
+                    return s;
+                }
+            });
+
+        default:
+            return state;
+        
+    }
+}
 
 export default function useTasks() {
-    const [tasks, setTasks] = useState(() => {
+    function getInitialTasks(){
         let staticTask = [{
                 id: 1,
                 title: 'Learn React Props',
@@ -29,11 +59,12 @@ export default function useTasks() {
         }catch (err){
             return staticTask;
         }
-    });
+    }
+    const [tasks, dispatch] = useReducer(tasksReducer, undefined, getInitialTasks)
 
     useEffect(() => {
         localStorage.setItem("tasks", JSON.stringify(tasks))
     }, [tasks]);
 
-    return {tasks, setTasks};
+    return {tasks, dispatch};
 }

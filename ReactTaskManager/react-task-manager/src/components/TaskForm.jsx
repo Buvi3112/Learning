@@ -28,6 +28,7 @@ export default function TaskForm({handleAddTask, handleCancelEdit, editTask, han
             })
         }else {
             setForm({
+                id: editTask.id,
                 title: editTask.title,
                 description: editTask.description,
                 priority: editTask.priority,

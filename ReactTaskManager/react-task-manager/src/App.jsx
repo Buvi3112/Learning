@@ -14,7 +14,7 @@ function App() {
   const [selectedPriority, setPriority] = useState('All');
   const [editingTask, setEditingTask] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const { tasks, setTasks} = useTasks();
+  const { tasks, dispatch} = useTasks();
 
   const filterTask = useMemo(() => {
     return tasks.filter((t) => {
@@ -42,13 +42,7 @@ function App() {
     setSearchText(e.target.value);
   }
   const handleStatus = useCallback((key) => {
-    setTasks(prevTask => prevTask.map((a) => {
-      if (a.id === key && a.status !== "Completed"){
-        return {...a, status:a.status === "Pending" ? "In Progress" : "Completed"};
-      }else{
-        return a;
-      }
-    }))
+    dispatch({type:'CHANGE-STATUS', payload:key})
   }, [])
   const handleEdit = useCallback((id) => {
     const editTask = tasks.find((t) => t.id === id)
@@ -62,15 +56,15 @@ function App() {
   function handleSearchPriority(e){
     setPriority(e.target.value)
   }
-  function handleAddTask(newTask){
+  function handleAddTask(newTask){ 
     const addTask = {
       ...newTask,
       id : crypto.randomUUID()
     }
-    setTasks(prevTask => [
-      ...prevTask,
-      addTask
-    ])
+    dispatch({
+      type: 'ADD-TASK',
+      payload: addTask
+    })
     setIsFormOpen(false);
   }
   function handleCancelEdit(){
@@ -78,20 +72,17 @@ function App() {
     setIsFormOpen(false);
   }
   function handleEditTask(updateTask){
-    setTasks(prevTask => prevTask.map((t) => {
-      if (t.id === editingTask.id){
-        return {...t, ...updateTask}
-      }else{
-        return t;
-      }
-    }))
+    dispatch({
+      type: 'EDIT-TASK',
+      payload: updateTask
+    })
     setEditingTask(null);
     setIsFormOpen(false);
   }
   const handleDeleteTask = useCallback((id) => {
     let value = window.confirm("Are you sure you want to delete this task "+id);
     if (value){
-      setTasks(prevTask => prevTask.filter(t => t.id !== id));
+      dispatch({type: 'DELETE-TASK', payload:id})
     }
   }, [])
   
