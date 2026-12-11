@@ -1,9 +1,20 @@
-@if (employees.length <= 0) {
+<header>
+    <div class="header">
+        <h2>Employee List</h2>
+        <button type="button" class="add-employee-btn">Add Employee</button>
+    </div>
+</header>
+
+<!-- @if (loading){
+    <p>Loading Employees...</p>
+}@else if (errorMessage.trim() !== ''){
+    <p>{{errorMessage}}</p>
+}@else if (employees.length === 0) {
     <p> No Employees Found </p>
-}
-@else{
-<table>
-    <tr>
+} 
+@else{ -->
+<table class="emp-table">
+    <tr class="table-header">
         <th>
             Id
         </th>
@@ -23,6 +34,7 @@
             Basic Salary
         </th>
     </tr>
+    <tbody class="table-body">
     @for(emp of employees; track emp.id){
         <tr>
             <td>
@@ -45,5 +57,6 @@
             </td>
         </tr>
     }
+    </tbody>
 </table>
-}
+<!-- } -->

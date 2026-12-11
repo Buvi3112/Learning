@@ -1,0 +1,56 @@
+.header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0;
+    font-size: 15px;
+    padding: 20px;
+}
+
+.add-employee-btn {
+    background-color: #2563eb;
+    color: white;
+    margin: 0;
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    font-size: 17px;
+    transition: background-color 0.3s ease;
+}
+
+.add-employee-btn:hover{
+    cursor: pointer;
+    background-color: #0e3da1;
+}
+
+
+/* Table */
+.emp-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    background-color: #FFFFFF;
+}
+
+/* Header cells */
+.emp-table th {
+    background-color: #1E293B;
+    color: white;
+    padding: 14px 16px;
+}
+
+/* All table cells */
+.emp-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #CBD5E1;
+}
+
+/* Alternate employee rows */
+.emp-table tbody tr:nth-child(even) {
+    background-color: #EFF6FF;
+}
+
+/* Highlight individual employee row */
+.emp-table tbody tr:hover {
+    background-color: #DBEAFE;
+}

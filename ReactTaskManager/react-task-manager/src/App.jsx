@@ -2,7 +2,7 @@ import './App.css';
 import Header from './components/Header';
 import Dashboard from './components/Dashboard';
 import TaskItem from './components/TaskItem';
-import { useEffect, useState, useMemo, useCallback } from 'react';
+import { useEffect, useState, useMemo, useCallback, lazy, Suspense } from 'react';
 import TaskForm from './components/TaskForm';
 import Modal from './components/Modal';
 import useTasks from './hooks/useTasks';
@@ -15,6 +15,12 @@ function App() {
   const [editingTask, setEditingTask] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const { tasks, dispatch} = useTasks();
+  const [showAdditionalComponents, setshowAdditionalComponents] = useState(false);
+  const TaskReports = lazy(() => import('./components/TaskReports'));
+  const TaskHistory = lazy(() => import('./components/TaskHistory').then((module) => ({
+                        default : module.TaskHistory
+                      })));
+  const TaskSetting = lazy(() => import('./components/TaskSettings'));
 
   const filterTask = useMemo(() => {
     return tasks.filter((t) => {
@@ -115,6 +121,22 @@ function App() {
       </div>
       <button className='create-task-btn' onClick={() => {setIsFormOpen(true);setEditingTask(null);}}>
         Create New Task
+      </button>
+      {showAdditionalComponents && 
+        <div>
+          <Suspense fallback={<p>Loading Reports...</p>}>
+            <TaskReports></TaskReports>
+          </Suspense>
+          <Suspense fallback={<p>Loading Settings...</p>}>
+            <TaskSetting></TaskSetting>
+          </Suspense>
+          <Suspense fallback={<p>Loading History...</p>}>
+            <TaskHistory></TaskHistory>
+          </Suspense>
+        </div>
+      } 
+      <button className='create-task-btn' onClick={() => setshowAdditionalComponents(prev => !prev)}>
+        {showAdditionalComponents ? "Hide Reports" : "View Reports"}
       </button>
       <Modal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)}>
       <TaskForm handleAddTask={handleAddTask} editTask={editingTask} handleCancelEdit={handleCancelEdit} handleEditTask={handleEditTask}/>

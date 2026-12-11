@@ -12,13 +12,19 @@ export class EmployeeListComponent implements OnInit {
 
   private employeeService = inject(EmployeeService);
   employees: Employee[] = [];
+  loading: boolean = false;
+  errorMessage: string = '';
 
   ngOnInit():void{
+    this.loading = true;
     this.employeeService.getEmployees().subscribe({
       next : (data) => {
+        this.loading = false;
         this.employees = data;
       },
       error : (err) => {
+        this.loading=false;
+        this.errorMessage = err.message;
         console.log(err);
       }
     })
