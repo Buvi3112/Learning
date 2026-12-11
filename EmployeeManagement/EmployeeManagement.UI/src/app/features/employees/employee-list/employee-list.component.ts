@@ -14,6 +14,14 @@ export class EmployeeListComponent implements OnInit {
   employees: Employee[] = [];
   loading: boolean = false;
   errorMessage: string = '';
+  searchText: string='';
+  filteredEmployees:Employee[]=[];
+  selectedDepartment:string="All Departments";
+  departments:string[]=[];
+  currentPage = 1;
+  pageSize = 5;
+  paginatedEmployees : Employee[] = [];
+  totalPages = 0;
 
   ngOnInit():void{
     this.loading = true;
@@ -21,13 +29,60 @@ export class EmployeeListComponent implements OnInit {
       next : (data) => {
         this.loading = false;
         this.employees = data;
+        this.filteredEmployees = data;
+        this.departments = this.employees.map((emp) => {
+          return emp.department;
+        });
+        this.getTotalPages();
+        this.departments.unshift("All Departments");
+        const uniqueDepartments = new Set(this.departments);
+        this.departments = Array.from(uniqueDepartments);
+        this.currentPage = 1;
+        this.calculatePaginatedEmployee();
       },
       error : (err) => {
         this.loading=false;
         this.errorMessage = err.message;
         console.log(err);
       }
+    });
+    
+  }
+
+  filterEmployee(e:Event){
+    this.searchText = (e.target instanceof HTMLInputElement) ? e.target.value : this.searchText;
+    this.selectedDepartment = (e.target instanceof HTMLSelectElement) ? e.target.value : this.selectedDepartment;
+    const txt = this.searchText.trim().toLowerCase()
+    this.filteredEmployees = this.employees.filter((emp) => {
+      return ((emp.name.toLowerCase().includes(txt) || emp.department.toLowerCase().includes(txt)) && (emp.department === this.selectedDepartment || this.selectedDepartment === "All Departments"))
     })
+    this.currentPage = 1;
+    this.getTotalPages();
+    this.calculatePaginatedEmployee();
+  }
+
+  calculatePaginatedEmployee(){
+    const startIndex = (this.currentPage-1) * this.pageSize;
+    const endIndex = startIndex + this.pageSize;
+    this.paginatedEmployees = this.filteredEmployees.slice(startIndex, endIndex);
+  }
+
+  previousPage(){
+    if (this.currentPage > 1){
+      this.currentPage -= 1;
+    }
+    this.calculatePaginatedEmployee();
+  }
+
+  nextPage(){
+    if (this.currentPage < this.totalPages){
+      this.currentPage += 1;
+    }
+    this.calculatePaginatedEmployee();
+  }
+
+  getTotalPages(){
+    this.totalPages = Math.ceil(this.filteredEmployees.length / this.pageSize);
   }
 
 }

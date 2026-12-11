@@ -5,37 +5,48 @@
     </div>
 </header>
 
-<!-- @if (loading){
+<div class="filter-container">
+    <input type="text" [value]="searchText" name="searchText" (input)="filterEmployee($event)">
+    <select name="selectedDepartment" [value]="departments" (change)="filterEmployee($event)">
+        @for(dept of departments; track dept){
+            <option [value]="dept">{{dept}}</option>
+        }
+    </select>
+</div>
+
+@if (loading){
     <p>Loading Employees...</p>
 }@else if (errorMessage.trim() !== ''){
     <p>{{errorMessage}}</p>
-}@else if (employees.length === 0) {
+}@else if (filteredEmployees.length === 0) {
     <p> No Employees Found </p>
 } 
-@else{ -->
+@else{
 <table class="emp-table">
-    <tr class="table-header">
-        <th>
-            Id
-        </th>
-        <th>
-            Name
-        </th>
-        <th>
-            Age
-        </th>
-        <th>
-            Department
-        </th>
-        <th>
-            Experience
-        </th>
-        <th>
-            Basic Salary
-        </th>
-    </tr>
+    <thead>
+        <tr class="table-header">
+            <th>
+                Id
+            </th>
+            <th>
+                Name
+            </th>
+            <th>
+                Age
+            </th>
+            <th>
+                Department
+            </th>
+            <th>
+                Experience
+            </th>
+            <th>
+                Basic Salary
+            </th>
+        </tr>
+    </thead>
     <tbody class="table-body">
-    @for(emp of employees; track emp.id){
+    @for(emp of paginatedEmployees; track emp.id){
         <tr>
             <td>
                 {{emp.id}}
@@ -58,5 +69,13 @@
         </tr>
     }
     </tbody>
+    <tfoot>
+        <tr>
+            <button type="button" [disabled]="currentPage === 1" (click)="previousPage()">Previous</button>
+            <p>Page {{currentPage}} of {{totalPages}}</p>
+            <button type="button" [disabled]="currentPage === totalPages" (click)="nextPage()">Next</button>
+        </tr>
+    </tfoot>
 </table>
-<!-- } -->
+
+}

@@ -24,7 +24,6 @@
 }
 
 
-/* Table */
 .emp-table {
     width: 100%;
     border-collapse: collapse;
@@ -32,25 +31,50 @@
     background-color: #FFFFFF;
 }
 
-/* Header cells */
 .emp-table th {
     background-color: #1E293B;
     color: white;
     padding: 14px 16px;
 }
 
-/* All table cells */
 .emp-table td {
     padding: 14px 16px;
     border-bottom: 1px solid #CBD5E1;
 }
 
-/* Alternate employee rows */
 .emp-table tbody tr:nth-child(even) {
     background-color: #EFF6FF;
 }
 
-/* Highlight individual employee row */
 .emp-table tbody tr:hover {
     background-color: #DBEAFE;
+}
+
+.filter-container {
+    display: flex;
+    gap: 15px;
+    padding: 15px 0;
+}
+
+.filter-container input {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+.filter-container select {
+    width: 220px;
+    padding: 10px;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    background-color: white;
+    font-size: 15px;
+}
+
+.filter-container input:focus,
+.filter-container select:focus {
+    outline: 2px solid #93C5FD;
+    border-color: #2563EB;
 }
