@@ -1,10 +1,11 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { EmployeeService } from '../../../core/services/employee.service';
 import { Employee } from '../../../models/employee.model';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-employee-list',
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './employee-list.component.html',
   styleUrl: './employee-list.component.css'
 })

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Employee } from '../../models/employee.model';
+import { CreateEmployee, Employee } from '../../models/employee.model';
 
 @Injectable({
   providedIn: 'root'
@@ -16,4 +16,7 @@ export class EmployeeService {
     return this.http.get<Employee[]>(this.apiUrl);
   }
   
+  addEmployee(employee:CreateEmployee) : Observable<Employee>{
+    return this.http.post<Employee>(this.apiUrl, employee);
+  }
 }

@@ -1,13 +1,13 @@
 <header>
     <div class="header">
         <h2>Employee List</h2>
-        <button type="button" class="add-employee-btn">Add Employee</button>
+        <button type="button" routerLink="/add-employee" class="add-employee-btn">Add Employee</button>
     </div>
 </header>
 
 <div class="filter-container">
     <input type="text" [value]="searchText" name="searchText" (input)="filterEmployee($event)">
-    <select name="selectedDepartment" [value]="departments" (change)="filterEmployee($event)">
+    <select name="selectedDepartment" [value]="selectedDepartment" (change)="filterEmployee($event)">
         @for(dept of departments; track dept){
             <option [value]="dept">{{dept}}</option>
         }
@@ -70,10 +70,14 @@
     }
     </tbody>
     <tfoot>
-        <tr>
-            <button type="button" [disabled]="currentPage === 1" (click)="previousPage()">Previous</button>
-            <p>Page {{currentPage}} of {{totalPages}}</p>
-            <button type="button" [disabled]="currentPage === totalPages" (click)="nextPage()">Next</button>
+        <tr >
+            <td colspan="6">
+                <div class="pagination-controls">
+                    <button type="button" [disabled]="currentPage === 1" (click)="previousPage()">Previous</button>
+                    <p>Page {{currentPage}} of {{totalPages}}</p>
+                    <button type="button" [disabled]="currentPage === totalPages" (click)="nextPage()">Next</button>
+                </div>
+            </td>     
         </tr>
     </tfoot>
 </table>

@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { DashboardComponent } from './features/dashboard/dashboard.component';
 import { EmployeeListComponent } from './features/employees/employee-list/employee-list.component';
+import { EmployeeFormComponent } from './features/employees/employee-form/employee-form.component';
 
 export const routes: Routes = [
     {
@@ -10,6 +11,10 @@ export const routes: Routes = [
     {
         path: 'employees',
         component: EmployeeListComponent
+    },
+    {
+        path: 'add-employee',
+        component: EmployeeFormComponent
     },
     {
         path: '',
