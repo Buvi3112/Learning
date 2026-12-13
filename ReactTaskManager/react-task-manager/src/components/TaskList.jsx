@@ -1,6 +1,6 @@
 import TaskItem from "./TaskItem";
 
-export default function TaskList({taskList, handleStatus, handleEdit, handleDeleteTask}){
+export default function TaskList({taskList, handleEdit, handleDeleteTask}){
   return taskList.map((t)=>
       <TaskItem
         key={t.id}
@@ -9,7 +9,6 @@ export default function TaskList({taskList, handleStatus, handleEdit, handleDele
         description={t.description}
         priority={t.priority}
         status={t.status}
-        handleStatus={handleStatus}
         handleEdit={handleEdit}
         handleDeleteTask={handleDeleteTask}
       />

@@ -449,3 +449,17 @@ h1 {
   transform: scale(0.98);
 }
 
+.active {
+  background-color: #0ea5e9;
+  color: white;
+  padding: 8px 14px;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.navbar a {
+  text-decoration: none;
+  color: #334155;
+  padding: 8px 14px;
+  margin-right: 8px;
+}

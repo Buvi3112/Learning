@@ -1,6 +1,13 @@
-import {memo} from 'react';
+import {memo, useContext, useCallback} from 'react';
+import { TaskContext } from '../context/TaskContext';
 
-function TaskItem({id, title, description, priority, status, handleStatus, handleEdit, handleDeleteTask}){
+function TaskItem({id, title, description, priority, status, handleEdit, handleDeleteTask}){
+    const {tasks, dispatch} = useContext(TaskContext);
+
+    const handleStatus = useCallback((key) => {
+        dispatch({type:'CHANGE-STATUS', payload:key})
+      }, [])
+
     return (
         <div className="task-card">
           <h3>{title}</h3>

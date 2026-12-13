@@ -1,12 +1,13 @@
 import './App.css';
-import Header from './components/Header';
-import Dashboard from './components/Dashboard';
-import TaskItem from './components/TaskItem';
-import { useEffect, useState, useMemo, useCallback, lazy, Suspense } from 'react';
-import TaskForm from './components/TaskForm';
-import Modal from './components/Modal';
-import useTasks from './hooks/useTasks';
-import TaskList from './components/TaskList';
+import { useState, useMemo, useCallback, lazy, Suspense, useContext } from 'react';
+import { Routes, Route } from 'react-router-dom';
+import Tasks from './pages/Tasks';
+import TaskDashboard from './pages/Dashboard';
+import MainLayout from './components/MainLayout';
+import { TaskContext } from './context/TaskContext';
+
+const Reports = lazy(() => import('./pages/Reports'));
+const Settings = lazy(() => import('./pages/Settings'));
 
 function App() {
   const [searchText, setSearchText] = useState('');
@@ -14,13 +15,7 @@ function App() {
   const [selectedPriority, setPriority] = useState('All');
   const [editingTask, setEditingTask] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const { tasks, dispatch} = useTasks();
-  const [showAdditionalComponents, setshowAdditionalComponents] = useState(false);
-  const TaskReports = lazy(() => import('./components/TaskReports'));
-  const TaskHistory = lazy(() => import('./components/TaskHistory').then((module) => ({
-                        default : module.TaskHistory
-                      })));
-  const TaskSetting = lazy(() => import('./components/TaskSettings'));
+  const {tasks, dispatch} = useContext(TaskContext);
 
   const filterTask = useMemo(() => {
     return tasks.filter((t) => {
@@ -32,24 +27,12 @@ function App() {
     })  
   }, [tasks,searchText,selectedStatus,selectedPriority])
   
-  const dashboardCount = useMemo(() => {
-    return tasks.reduce((acc, t) => {
-      acc.pendingTasks = t.status === "Pending" ? (acc.pendingTasks + 1) : acc.pendingTasks;
-      acc.completedTasks = t.status === "Completed" ? (acc.completedTasks + 1) : acc.completedTasks;
-      acc.inProgressTasks = t.status === "In Progress" ? (acc.inProgressTasks + 1) : acc.inProgressTasks;
-      acc.totalTasks += 1;
-
-      return acc;
-    }, {totalTasks : 0, pendingTasks : 0, completedTasks :0, inProgressTasks :0});
-  }, [tasks])
-  const {totalTasks , pendingTasks , completedTasks , inProgressTasks} = dashboardCount;
+  
 
   function handleSearch(e){
     setSearchText(e.target.value);
   }
-  const handleStatus = useCallback((key) => {
-    dispatch({type:'CHANGE-STATUS', payload:key})
-  }, [])
+  
   const handleEdit = useCallback((id) => {
     const editTask = tasks.find((t) => t.id === id)
     setEditingTask(editTask);
@@ -93,57 +76,39 @@ function App() {
   }, [])
   
   return (
-    <div>
-      <Header header="header"/>
-      <Dashboard
-        dashboard="dashboard"
-        totalTasks={totalTasks}
-        pendingTasks={pendingTasks}
-        completedTasks={completedTasks}
-        inProgressTasks={inProgressTasks}
-      />
-      <div className='searchContainer'>
-        <input type="search" onChange={handleSearch} name="searchText" value={searchText} placeholder='Search Tasks' aria-label="Search"/>
-      </div>
-      <div className='filterControls'>
-        <select name="selectedStatus" value={selectedStatus} onChange={handleSearchStatus}>
-          <option value='All'>All Status</option>
-          <option value='In Progress'>In Progress</option>
-          <option value='Pending'>Pending</option>
-          <option value='Completed'>Completed</option>
-        </select>
-        <select name="selectedPriority" value={selectedPriority} onChange={handleSearchPriority}>
-          <option value='All'>All Priorities</option>
-          <option value='Low'>Low</option>
-          <option value='Medium'>Medium</option>
-          <option value='High'>High</option>
-        </select>
-      </div>
-      <button className='create-task-btn' onClick={() => {setIsFormOpen(true);setEditingTask(null);}}>
-        Create New Task
-      </button>
-      {showAdditionalComponents && 
-        <div>
-          <Suspense fallback={<p>Loading Reports...</p>}>
-            <TaskReports></TaskReports>
+      <Routes>
+        <Route element={<MainLayout/>}>
+          <Route index element={<TaskDashboard/>}/>
+          <Route path='tasks' element={<Tasks 
+          handleSearch={handleSearch}
+          searchText={searchText}
+          selectedStatus={selectedStatus}
+          handleSearchStatus={handleSearchStatus}
+          selectedPriority={selectedPriority}
+          handleSearchPriority={handleSearchPriority}
+          setIsFormOpen={setIsFormOpen}
+          setEditingTask={setEditingTask}
+          isFormOpen={isFormOpen}
+          handleAddTask={handleAddTask}
+          editingTask={editingTask}
+          handleCancelEdit={handleCancelEdit}
+          handleEditTask={handleEditTask}
+          filterTask={filterTask}
+          handleEdit={handleEdit}
+          handleDeleteTask={handleDeleteTask}
+        />}/>   
+        <Route path='reports' element={
+          <Suspense fallback={<p>"Loading Reports..."</p>}>
+            <Reports/>
+          </Suspense>}
+        />  
+        <Route path='settings' element={
+          <Suspense fallback={<p>"Loading Settings..."</p>}>
+            <Settings/>
           </Suspense>
-          <Suspense fallback={<p>Loading Settings...</p>}>
-            <TaskSetting></TaskSetting>
-          </Suspense>
-          <Suspense fallback={<p>Loading History...</p>}>
-            <TaskHistory></TaskHistory>
-          </Suspense>
-        </div>
-      } 
-      <button className='create-task-btn' onClick={() => setshowAdditionalComponents(prev => !prev)}>
-        {showAdditionalComponents ? "Hide Reports" : "View Reports"}
-      </button>
-      <Modal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)}>
-      <TaskForm handleAddTask={handleAddTask} editTask={editingTask} handleCancelEdit={handleCancelEdit} handleEditTask={handleEditTask}/>
-      </Modal>
-
-      { (filterTask.length <= 0) ? <p>No tasks found</p> : <TaskList taskList={filterTask} handleStatus={handleStatus} handleEdit={handleEdit} handleDeleteTask={handleDeleteTask}></TaskList>}
-    </div>
+        }/>
+        </Route>
+      </Routes>
   );
 }
 
