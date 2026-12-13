@@ -115,3 +115,33 @@
     margin: 0;
     font-weight: 600;
 }
+
+.emp-table .actions-column {
+    text-align: center;
+    white-space: nowrap;
+}
+
+.emp-table .action-btn {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 18px;
+    padding: 6px 8px;
+    margin: 0 5px;
+}
+
+.emp-table .edit-btn {
+    color: #0d6efd;
+}
+
+.emp-table .delete-btn {
+    color: #dc3545;
+}
+
+.emp-table .edit-btn:hover {
+    color: #084298;
+}
+
+.emp-table .delete-btn:hover {
+    color: #b02a37;
+}

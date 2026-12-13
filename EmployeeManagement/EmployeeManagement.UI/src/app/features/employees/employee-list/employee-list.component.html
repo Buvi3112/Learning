@@ -43,6 +43,7 @@
             <th>
                 Basic Salary
             </th>
+            <th class="actions-column">Actions</th>
         </tr>
     </thead>
     <tbody class="table-body">
@@ -66,12 +67,21 @@
             <td>
                 {{emp.basicSalary}}
             </td>
+            <td class="actions-column">
+               <button class="action-btn edit-btn" [routerLink]="['/edit-employee', emp.id]" title="Edit">
+                    <i class="bi bi-pencil-square"></i>
+                </button>
+
+                <button class="action-btn delete-btn" (click)="onDeleteEmployee(emp.id)" title="Delete">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </td>
         </tr>
     }
     </tbody>
     <tfoot>
         <tr >
-            <td colspan="6">
+            <td colspan="7">
                 <div class="pagination-controls">
                     <button type="button" [disabled]="currentPage === 1" (click)="previousPage()">Previous</button>
                     <p>Page {{currentPage}} of {{totalPages}}</p>
@@ -82,4 +92,8 @@
     </tfoot>
 </table>
 
+}
+
+@if (deleteErrorMessage.trim() !== ''){
+    <p>{{deleteErrorMessage}}</p>
 }

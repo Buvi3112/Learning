@@ -1,7 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { NonNullableFormBuilder, AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { EmployeeService } from '../../../core/services/employee.service';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { CreateEmployee, Employee } from '../../../models/employee.model';
 
 export const checkValidExperience : ValidatorFn = (
     group : AbstractControl
@@ -25,7 +26,10 @@ export class EmployeeFormComponent{
   showSuccessMessage = false;
   private formBuilder = inject(NonNullableFormBuilder);
   private employeeService = inject(EmployeeService);
+  private activatedRoute = inject(ActivatedRoute);
   private route = inject(Router);
+  employeeId : number | null = null;
+  isEditMode = false;
   
     employeeForm = this.formBuilder.group({
       name : ['', [Validators.required,
@@ -47,47 +51,97 @@ export class EmployeeFormComponent{
     validators : checkValidExperience
   });
 
-    onFormSubmit(){
-      if (this.employeeForm.valid){
-        const formValue = this.employeeForm.getRawValue();
-        const newEmployee = {
-          name : formValue.name,
-          age : formValue.age,
-          department : formValue.department,
-          experience : formValue.experience,
-          basicSalary : formValue.basicSalary
-        };
-      this.employeeService.addEmployee(newEmployee).subscribe({
-        next : (data) => {
-          this.showSuccessMessage = true;
-          setTimeout(() => {
-            this.showSuccessMessage = false;
-            this.route.navigate(['/employees']);
-          }, 3000)
+  ngOnInit(){
+    const id = this.activatedRoute.snapshot.paramMap.get('id');
+    if (id !== null){
+      this.employeeId = Number(id);
+      if (Number.isInteger(this.employeeId) && this.employeeId > 0){
+        this.employeeService.getEmployeeById(this.employeeId).subscribe({
+          next: (emp) => {
+            this.employeeForm.patchValue(emp);
+            this.isEditMode = true;
+          },
+          error: (err) => {
+            console.log(err);
+          }
+        })
+      }
+    }
+  }
+
+  updateEmployee(employee : CreateEmployee){
+    if (this.employeeId === null){
+      return;
+    }
+    const newEmployee :Employee = {
+      ...employee,
+      id : this.employeeId
+    }
+    this.employeeService.updateEmployee(newEmployee).subscribe({
+      next : (data) => {
+        this.showSuccessMessage = true;
+        setTimeout(() => {
+          this.showSuccessMessage = false;
           this.employeeForm.reset();
-        },
-        error : (err) => {
-          console.log(err);
-        },
-      })
-      }
-      else{
-        this.employeeForm.markAllAsTouched();
-      }
-      
-    }
+          this.route.navigate(['/employees']);
+        }, 3000)
+      },
+      error : (err) => {
+        console.log(err);
+      },
+    })
+  }
 
-    checkFormValid(param:string, validateParam:string){
-      const formParam = this.employeeForm.get(param);
-      if (!formParam){
-        return false;
-      }
-      return (formParam?.touched && formParam.hasError(validateParam));
-    }
+  addEmployee(employee:CreateEmployee){
+    this.employeeService.addEmployee(employee).subscribe({
+      next : (data) => {
+        this.showSuccessMessage = true;
+        setTimeout(() => {
+          this.showSuccessMessage = false;
+          this.employeeForm.reset();
+          this.route.navigate(['/employees']);
+        }, 3000)   
+      },
+      error : (err) => {
+        console.log(err);
+      },
+    })
+  }
 
-    onCancel() {
-      this.showSuccessMessage = false;
-      this.employeeForm.reset();
+  onFormSubmit(){
+    if (this.employeeForm.valid){
+      const formValue = this.employeeForm.getRawValue();
+      const newEmployee = {
+        name : formValue.name,
+        age : formValue.age,
+        department : formValue.department,
+        experience : formValue.experience,
+        basicSalary : formValue.basicSalary
+      };
+      if (this.isEditMode){
+        this.updateEmployee(newEmployee);
+      }else{
+        this.addEmployee(newEmployee);
+      }
     }
+    else{
+      this.employeeForm.markAllAsTouched();
+    }
+    
+  }
+
+  checkFormValid(param:string, validateParam:string){
+    const formParam = this.employeeForm.get(param);
+    if (!formParam){
+      return false;
+    }
+    return (formParam?.touched && formParam.hasError(validateParam));
+  }
+
+  onCancel() {
+    this.showSuccessMessage = false;
+    this.employeeForm.reset();
+    this.route.navigate(['/employees']);
+  }
 
 }

@@ -15,6 +15,7 @@ export class EmployeeListComponent implements OnInit {
   employees: Employee[] = [];
   loading: boolean = false;
   errorMessage: string = '';
+  deleteErrorMessage: string = '';
   searchText: string='';
   filteredEmployees:Employee[]=[];
   selectedDepartment:string="All Departments";
@@ -24,8 +25,7 @@ export class EmployeeListComponent implements OnInit {
   paginatedEmployees : Employee[] = [];
   totalPages = 0;
 
-  ngOnInit():void{
-    this.loading = true;
+  getEmployees(){
     this.employeeService.getEmployees().subscribe({
       next : (data) => {
         this.loading = false;
@@ -47,7 +47,10 @@ export class EmployeeListComponent implements OnInit {
         console.log(err);
       }
     });
-    
+  }
+  ngOnInit():void{
+    this.loading = true;
+    this.getEmployees();
   }
 
   filterEmployee(e:Event){
@@ -84,6 +87,21 @@ export class EmployeeListComponent implements OnInit {
 
   getTotalPages(){
     this.totalPages = Math.ceil(this.filteredEmployees.length / this.pageSize);
+  }
+
+  onDeleteEmployee(id : number){
+    const confirmDelete = confirm("Are you sure you want to delete employee : " + id);
+    if (confirmDelete){
+      this.employeeService.deleteEmployee(1).subscribe({
+        next: (data) => {
+          this.getEmployees();
+        },
+        error:(err)=>{
+          this.deleteErrorMessage = err.error.message || "Unable to Delete Employee";
+          console.log(err);
+        }
+      })
+    }
   }
 
 }
