@@ -5,6 +5,7 @@ import Tasks from './pages/Tasks';
 import TaskDashboard from './pages/Dashboard';
 import MainLayout from './components/MainLayout';
 import { TaskContext } from './context/TaskContext';
+import ErrorBoundary from './components/ErrorBoundary'
 
 const Reports = lazy(() => import('./pages/Reports'));
 const Settings = lazy(() => import('./pages/Settings'));
@@ -79,24 +80,29 @@ function App() {
       <Routes>
         <Route element={<MainLayout/>}>
           <Route index element={<TaskDashboard/>}/>
-          <Route path='tasks' element={<Tasks 
-          handleSearch={handleSearch}
-          searchText={searchText}
-          selectedStatus={selectedStatus}
-          handleSearchStatus={handleSearchStatus}
-          selectedPriority={selectedPriority}
-          handleSearchPriority={handleSearchPriority}
-          setIsFormOpen={setIsFormOpen}
-          setEditingTask={setEditingTask}
-          isFormOpen={isFormOpen}
-          handleAddTask={handleAddTask}
-          editingTask={editingTask}
-          handleCancelEdit={handleCancelEdit}
-          handleEditTask={handleEditTask}
-          filterTask={filterTask}
-          handleEdit={handleEdit}
-          handleDeleteTask={handleDeleteTask}
-        />}/>   
+          
+          <Route path='tasks' element={
+            <ErrorBoundary>
+              <Tasks 
+                handleSearch={handleSearch}
+                searchText={searchText}
+                selectedStatus={selectedStatus}
+                handleSearchStatus={handleSearchStatus}
+                selectedPriority={selectedPriority}
+                handleSearchPriority={handleSearchPriority}
+                setIsFormOpen={setIsFormOpen}
+                setEditingTask={setEditingTask}
+                isFormOpen={isFormOpen}
+                handleAddTask={handleAddTask}
+                editingTask={editingTask}
+                handleCancelEdit={handleCancelEdit}
+                handleEditTask={handleEditTask}
+                filterTask={filterTask}
+                handleEdit={handleEdit}
+                handleDeleteTask={handleDeleteTask}
+                />
+            </ErrorBoundary>
+          }/>   
         <Route path='reports' element={
           <Suspense fallback={<p>"Loading Reports..."</p>}>
             <Reports/>
