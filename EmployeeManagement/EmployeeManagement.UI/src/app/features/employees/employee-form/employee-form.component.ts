@@ -30,6 +30,7 @@ export class EmployeeFormComponent{
   private route = inject(Router);
   employeeId : number | null = null;
   isEditMode = false;
+  isViewMode = false;
   
     employeeForm = this.formBuilder.group({
       name : ['', [Validators.required,
@@ -52,6 +53,7 @@ export class EmployeeFormComponent{
   });
 
   ngOnInit(){
+    const url = this.activatedRoute.snapshot.url[0].path;
     const id = this.activatedRoute.snapshot.paramMap.get('id');
     if (id !== null){
       this.employeeId = Number(id);
@@ -59,7 +61,12 @@ export class EmployeeFormComponent{
         this.employeeService.getEmployeeById(this.employeeId).subscribe({
           next: (emp) => {
             this.employeeForm.patchValue(emp);
-            this.isEditMode = true;
+            if (url === "edit-employee"){
+              this.isEditMode = true;
+            }else if (url === "view-employee"){
+              this.employeeForm.disable();
+              this.isViewMode = true;
+            }
           },
           error: (err) => {
             console.log(err);

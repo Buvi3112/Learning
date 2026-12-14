@@ -21,6 +21,10 @@ export const routes: Routes = [
         component: EmployeeFormComponent
     },
     {
+        path: 'view-employee/:id',
+        component: EmployeeFormComponent
+    },
+    {
         path: '',
         redirectTo: 'dashboard',
         pathMatch: 'full'

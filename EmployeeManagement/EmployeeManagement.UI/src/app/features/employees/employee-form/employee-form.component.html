@@ -1,6 +1,10 @@
 
-<h2 class="form-title">{{isEditMode ? 'Edit Employee Form' : 'Add Employee Form'}}</h2>
-
+@if (!isViewMode){
+    <h2 class="form-title">{{isEditMode ? 'Edit Employee Form' : 'Add Employee Form'}}</h2>
+}
+@else{
+    <h2 class="form-title" >Employee Form</h2>
+}
 <form class="employee-form" [formGroup]="employeeForm" (ngSubmit)="onFormSubmit()">
     <div class="form-group">
         <label for="name">Name : </label>
@@ -78,8 +82,10 @@
         </div>
     </div>
     <div class="form-actions">
-        <button type="button" class="cancel-btn" (click)="onCancel()">Cancel</button>
-        <button type="submit" class="submit-btn">{{isEditMode ? 'Update Employee' : 'Add Employee'}}</button>
+        <button type="button" class="cancel-btn" (click)="onCancel()">{{isViewMode ? 'Back To Employees' : 'Cancel'}}</button>
+        @if (!isViewMode){
+            <button type="submit" class="submit-btn">{{isEditMode ? 'Update Employee' : 'Add Employee'}}</button>
+        }
     </div>
     <div >
         @if (showSuccessMessage){
