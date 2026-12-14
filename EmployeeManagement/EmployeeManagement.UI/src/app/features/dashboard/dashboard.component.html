@@ -1,1 +1,40 @@
-<p>dashboard works!</p>
+<div class="dashboard-container">
+    <h2 class="dashboard-title">Employees Dashboard</h2>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <p class="stat-label">Total Employees</p>
+            <h3>{{totalEmployees()}}</h3>
+        </div>
+
+        <div class="stat-card">
+            <p class="stat-label">Total Departments</p>
+            <h3>{{totalDepartments()}}</h3>
+        </div>
+
+        <div class="stat-card">
+            <p class="stat-label">Average Salary</p>
+            <h3>{{averageSalary() | number:'1.2-2'}}</h3>
+        </div>
+
+        <div class="stat-card">
+            <p class="stat-label">Average Experience</p>
+            <h3>{{averageExperience() | number:'1.2-2'}}</h3>
+        </div>
+    </div>
+</div>
+
+<div class="department-section">
+    <h3>Department Statistics</h3>
+
+    @for(department of departmentStatistics(); track department.department){
+        <div class="department-card">
+            <span>{{department.department}}</span>
+            <span class="department-count">{{department.count}}</span>
+        </div>
+    }
+    @empty{
+        <p class="empty-message">No Employees Found</p>
+    }
+</div>
+
