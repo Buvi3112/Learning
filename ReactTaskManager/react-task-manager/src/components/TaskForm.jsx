@@ -2,14 +2,15 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import TaskPreview from "./TaskPreview";
 export default function TaskForm({handleAddTask, handleCancelEdit, editTask, handleEditTask}){
-    const { register, handleSubmit, setError, control, clearErrors, reset, formState:{errors}} = useForm({
+    const { register, handleSubmit, setError, setValue, control, clearErrors, reset, formState:{errors, isValid, isSubmitting, isSubmitSuccessful, isDirty}} = useForm({
         defaultValues:{
             title:"",
             description:"",
             email:"",
             priority:"Medium",
             status:"Pending"
-        }
+        },
+        mode:"onChange"
     });
 
     useEffect(() => {
@@ -32,18 +33,19 @@ export default function TaskForm({handleAddTask, handleCancelEdit, editTask, han
         handleCancelEdit();
     }
     function submitForm(data){
-        if (data.title === "Learn React"){
-            setError('title',{
-                type:"server",
-                message: "Task title already exists"
-            })
-            return
-        }
         if (editTask === null){
             handleAddTask(data);
         }else{
             handleEditTask(data)
         }
+    }
+
+    function handlePriority(){
+        setValue('priority', 'High', {
+            shouldDirty:true,
+            shouldValidate:true,
+            shouldTouch:true
+        })
     }
     return (
         <form className="task-form" onSubmit={handleSubmit(submitForm)}>
@@ -112,10 +114,13 @@ export default function TaskForm({handleAddTask, handleCancelEdit, editTask, han
               
             <div className="form-actions">
               <button type="button" className="form-cancel" onClick={handleReset}>Cancel</button>
-              {editTask === null ? <button className="form-submit" type="submit">Create Task</button> : <button className="form-submit" type="submit">Update Task</button>}
+              {/* {editTask === null ? <button className="form-submit"  type="submit">Create Task</button> : <button className="form-submit" type="submit">Update Task</button>} */}
+              <button className="form-submit" disabled={isSubmitting || !isValid || !isDirty}  type="submit">{isSubmitting ? "Saving Task" : (editTask === null ? "Create Task" : "Update Task")}</button>
             </div>
+            {isSubmitSuccessful && <p>Task saved successfully!</p>}
 
-            <TaskPreview control={control}/>
+            {/* <TaskPreview control={control}/> */}
+            <button type="button" onClick={handlePriority}>Change Priority</button>
         </form>
     );
 }
