@@ -1,129 +1,121 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import TaskPreview from "./TaskPreview";
 export default function TaskForm({handleAddTask, handleCancelEdit, editTask, handleEditTask}){
-    const [form, setForm] = useState({
-        title:"",
-        description:"",
-        priority:"Medium",
-        status:"Pending"
-    })
-    const [error, setErrors] = useState({
-        title:"",
-        description:"",
-        priority:"",
-        status:""
-    })
-    useEffect(() => {
-        setErrors({
+    const { register, handleSubmit, setError, control, clearErrors, reset, formState:{errors}} = useForm({
+        defaultValues:{
             title:"",
             description:"",
-            priority:"",
-            status:""
-        })
+            email:"",
+            priority:"Medium",
+            status:"Pending"
+        }
+    });
+
+    useEffect(() => {
+        clearErrors();
         if (editTask === null){
-            setForm({
-                title:"",
-                description:"",
-                priority:"Medium",
-                status:"Pending"
-            })
+            reset();
         }else {
-            setForm({
+            reset({
                 id: editTask.id,
                 title: editTask.title,
                 description: editTask.description,
+                email: editTask.email,
                 priority: editTask.priority,
                 status: editTask.status
             })
         }
-    }, [editTask])
-    function handleChange(e){
-        const {name, value} = e.target;
-        setForm(prevForm =>   ({
-            ...prevForm,
-            [name] : value
-        }))
-        let err = {...error}
-        if (name === "title" || name === "description"){
-            err[name] = value.trim() === "" ? (name == "title" ? "Title" : "Description") + " is Required" : ""
-        }
-        setErrors(err);     
-    }
-    function handleReset(e){
-        e.preventDefault();
-        setForm({
-            title:"",
-            description:"",
-            priority:"Medium",
-            status:"Pending"
-        })
-        setErrors({
-        title:"",
-        description:"",
-        priority:"",
-        status:""
-        })  
+    }, [editTask, reset, clearErrors])
+    function handleReset(){
+        reset();
         handleCancelEdit();
-        
     }
-    function submitForm(e){
-        e.preventDefault();
-        let err = {
-            title: form.title.trim() === "" ? "Title is required" : "",
-            description: form.description.trim() === "" ? "description is required" : "",
-            priority : "",
-            status: ""
-        };
-        setErrors(err);
-        if (Object.values(err).some((m) => m.trim() !== "")){
-           return;
+    function submitForm(data){
+        if (data.title === "Learn React"){
+            setError('title',{
+                type:"server",
+                message: "Task title already exists"
+            })
+            return
         }
         if (editTask === null){
-            handleAddTask(form);
+            handleAddTask(data);
         }else{
-            handleEditTask(form)
+            handleEditTask(data)
         }
     }
     return (
-        <form className="task-form" onSubmit={submitForm}>
+        <form className="task-form" onSubmit={handleSubmit(submitForm)}>
             <div className="form-header">
                 {editTask === null ? <h2>Create New Task</h2> : <h2>Edit Task</h2>}
                 <p>Assign a clear Objective and set expectations for your team</p>
             </div>
             <div className="form-group">
                <label htmlFor="title">Task Title : </label>
-               <input type="text" id="title" onChange={handleChange} name="title" value={form.title} placeholder="eg: Follow up with Lead"/>
-               { error.title !== "" && <p className="form-error">{error.title}</p>}
+               <input type="text" id="title" placeholder="eg: Follow up with Lead" {...register('title', { validate : value => value.trim() !== "" || 'Title is required',
+                minLength:{
+                    value:3,
+                    message:'Title must contain at least 3 characters'
+                },
+                maxLength:{
+                    value:50,
+                    message:'Title cannot exceed 50 characters'
+                }
+               })}/>
+               { errors.title && <p className="form-error">{errors.title.message}</p>}
             </div>
             <div className="form-group">
               <label htmlFor="description">Description : </label>
-              <textarea id="description" name="description" onChange={handleChange} value={form.description}></textarea>
-              { error.description !== "" && <p className="form-error">{error.description}</p>}
+              <textarea id="description" {...register('description', {validate:value => value.trim() !== "" || "Description is required",
+                minLength:{
+                    value:10,
+                    message:'Description must contain at least 10 characters'
+                },
+                maxLength:{
+                    value:200,
+                    message:'Description cannot exceed 200 characters'
+                }
+              })}></textarea>
+              { errors.description && <p className="form-error">{errors.description.message}</p>}
+            </div>
+            <div className="form-group">
+              <label htmlFor="email">Email : </label>
+              <input type="email" id="email" {...register('email', { required: 'Email is required',
+              pattern:{
+                value:/^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                message: "Enter a valid Email Address"
+              }
+              })}/>
+              { errors.email && <p className="form-error">{errors.email.message}</p>}
             </div>
               
             <div className="form-group">
               <label htmlFor="priority">Priority Level : </label>
-              <select id="priority" name="priority" onChange={handleChange} value={form.priority}>
+              <select id="priority" {...register('priority', {validate:value => value.trim() !== "" || 'Priority is required'})}>
                 <option value="High">High</option>
                 <option value="Medium">Medium</option>
                 <option value="Low">Low</option>
               </select>
-              { error.priority !== "" && <p className="form-error">{error.priority}</p>}
             </div>
+            { errors.priority && <p className="form-error">{errors.priority.message}</p>}
               
             <div className="form-group">
                <label htmlFor="status">Initial Status : </label>
-               <select id="status" name="status" onChange={handleChange} value={form.status}>
+               <select id="status" {...register('status', { validate : value => value.trim() !== "" || 'Status is required'})}>
                 <option value="In Progress">In Progress</option>
                 <option value="Pending">Pending</option>
                 <option value="Completed">Completed</option>
               </select>
-              { error.status !== "" && <p className="form-error">{error.status}</p>}
             </div>
+            { errors.status && <p className="form-error">{errors.status.message}</p>}
               
             <div className="form-actions">
-              <button type="button" className="form-cancel" onClick={handleCancelEdit}>Cancel</button>
+              <button type="button" className="form-cancel" onClick={handleReset}>Cancel</button>
               {editTask === null ? <button className="form-submit" type="submit">Create Task</button> : <button className="form-submit" type="submit">Update Task</button>}
             </div>
+
+            <TaskPreview control={control}/>
         </form>
     );
 }

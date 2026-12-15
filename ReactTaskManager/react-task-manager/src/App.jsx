@@ -6,6 +6,7 @@ import TaskDashboard from './pages/Dashboard';
 import MainLayout from './components/MainLayout';
 import { TaskContext } from './context/TaskContext';
 import ErrorBoundary from './components/ErrorBoundary'
+import PasswordForm from './components/PasswordForm';
 
 const Reports = lazy(() => import('./pages/Reports'));
 const Settings = lazy(() => import('./pages/Settings'));
@@ -113,6 +114,7 @@ function App() {
             <Settings/>
           </Suspense>
         }/>
+        <Route path='password' element={<PasswordForm/>}/>
         </Route>
       </Routes>
   );
