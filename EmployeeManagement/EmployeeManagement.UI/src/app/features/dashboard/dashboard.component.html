@@ -3,22 +3,36 @@
 
     <div class="stats-grid">
         <div class="stat-card">
-            <p class="stat-label">Total Employees</p>
+            <div class="stat-card-header">
+                <p class="stat-label">Total Employees</p>
+                <i class="bi bi-people"></i>
+            </div>
             <h3>{{totalEmployees()}}</h3>
         </div>
 
         <div class="stat-card">
-            <p class="stat-label">Total Departments</p>
+            <div class="stat-card-header">
+                <p class="stat-label">Total Departments</p>
+                <i class="bi bi-building"></i>
+            </div>
             <h3>{{totalDepartments()}}</h3>
         </div>
 
         <div class="stat-card">
-            <p class="stat-label">Average Salary</p>
+            <div class="stat-card-header">
+                <p class="stat-label">Average Salary</p>
+                <i class="bi bi-wallet2"></i>
+            </div>
+            
             <h3>{{averageSalary() | number:'1.2-2'}}</h3>
         </div>
 
         <div class="stat-card">
-            <p class="stat-label">Average Experience</p>
+            <div class="stat-card-header">
+                <p class="stat-label">Average Experience</p>
+                <i class="bi bi-briefcase"></i>
+            </div>
+            
             <h3>{{averageExperience() | number:'1.2-2'}}</h3>
         </div>
     </div>
@@ -26,15 +40,26 @@
 
 <div class="department-section">
     <h3>Department Statistics</h3>
+    <div class="department-content">
 
-    @for(department of departmentStatistics(); track department.department){
-        <div class="department-card">
-            <span>{{department.department}}</span>
-            <span class="department-count">{{department.count}}</span>
+        <div class="chart-container">
+            <canvas baseChart
+            [type]="'doughnut'"
+            [data]="doughnutChartData()"
+            [options]="doughnutChartOptions"
+            [plugins]="[doughnutCenterPlugin]"></canvas>
         </div>
-    }
-    @empty{
-        <p class="empty-message">No Employees Found</p>
-    }
+        <div class="department-breakdown">
+            @for (department of departmentStatistics(); track department.department) {
+                <div class="department-card">
+                    <span>{{department.department}}</span>
+                    <span class="department-count">
+                        {{department.count}}
+                    </span>
+                </div>
+            }
+        </div>
+    </div>
+
 </div>
 
