@@ -1,6 +1,6 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, computed, inject, OnInit } from '@angular/core';
 import { EmployeeService } from '../../../core/services/employee.service';
-import { Employee } from '../../../models/employee.model';
+import { CreateEmployee, Employee } from '../../../models/employee.model';
 import { RouterLink } from '@angular/router';
 
 @Component({
@@ -24,6 +24,8 @@ export class EmployeeListComponent implements OnInit {
   pageSize = 5;
   paginatedEmployees : Employee[] = [];
   totalPages = 0;
+  sortColumn:string="";
+  sortDirection:'asc'|'desc' = 'asc';
 
   getEmployees(){
     this.employeeService.getEmployees().subscribe({
@@ -39,7 +41,7 @@ export class EmployeeListComponent implements OnInit {
         const uniqueDepartments = new Set(this.departments);
         this.departments = Array.from(uniqueDepartments);
         this.currentPage = 1;
-        this.calculatePaginatedEmployee();
+        this.onSort("");
       },
       error : (err) => {
         this.loading=false;
@@ -62,7 +64,7 @@ export class EmployeeListComponent implements OnInit {
     })
     this.currentPage = 1;
     this.getTotalPages();
-    this.calculatePaginatedEmployee();
+    this.onSort("");
   }
 
   calculatePaginatedEmployee(){
@@ -92,7 +94,7 @@ export class EmployeeListComponent implements OnInit {
   onDeleteEmployee(id : number){
     const confirmDelete = confirm("Are you sure you want to delete employee : " + id);
     if (confirmDelete){
-      this.employeeService.deleteEmployee(1).subscribe({
+      this.employeeService.deleteEmployee(id).subscribe({
         next: (data) => {
           this.getEmployees();
         },
@@ -102,6 +104,23 @@ export class EmployeeListComponent implements OnInit {
         }
       })
     }
+  }
+
+  onSort(col:string){
+    if (col !== ""){
+      this.sortDirection = (this.sortDirection === 'asc' && this.sortColumn !== "" && this.sortColumn === col) ? 'desc' : 'asc';
+      this.sortColumn = col;
+    }
+    if (this.sortColumn !== ""){
+      const sortKey = this.sortColumn as keyof Employee;
+      this.filteredEmployees = [...this.filteredEmployees].sort((a,b) => {
+        const comparison = typeof a[sortKey] === "string" ? 
+          (String(a[sortKey])).localeCompare(String(b[sortKey])) : 
+          Number(a[sortKey]) - Number(b[sortKey]);
+        return this.sortDirection === 'asc' ? comparison : -comparison;
+      })
+    }
+    this.calculatePaginatedEmployee();
   }
 
 }

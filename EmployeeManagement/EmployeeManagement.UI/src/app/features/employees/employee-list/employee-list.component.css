@@ -145,3 +145,8 @@
 .emp-table .delete-btn:hover {
     color: #b02a37;
 }
+
+.sortable-header {
+    cursor: pointer;
+    user-select: none;
+}

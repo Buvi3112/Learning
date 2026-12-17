@@ -28,20 +28,50 @@
             <th>
                 Id
             </th>
-            <th>
+            <th class="sortable-header" (click)="onSort('name')" [attr.aria-sort]="sortColumn === 'name' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
                 Name
+                @if (sortColumn === "name" && sortDirection === "asc"){
+                    <span><i class="bi bi-caret-up-fill"></i></span>
+                }
+                @else if (sortColumn === "name" && sortDirection === "desc"){
+                    <span><i class="bi bi-caret-down-fill"></i></span>
+                }    
             </th>
-            <th>
+            <th class="sortable-header" (click)="onSort('age')" [attr.aria-sort]="sortColumn === 'age' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
                 Age
+                @if (sortColumn === "age" && sortDirection === "asc"){
+                    <span><i class="bi bi-caret-up-fill"></i></span>
+                }
+                @else if (sortColumn === "age" && sortDirection === "desc"){
+                    <span><i class="bi bi-caret-down-fill"></i></span>
+                }    
             </th>
-            <th>
+            <th class="sortable-header" (click)="onSort('department')" [attr.aria-sort]="sortColumn === 'department' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
                 Department
+                @if (sortColumn === "department" && sortDirection === "asc"){
+                    <span><i class="bi bi-caret-up-fill"></i></span>
+                }
+                @else if (sortColumn === "department" && sortDirection === "desc"){
+                    <span><i class="bi bi-caret-down-fill"></i></span>
+                }    
             </th>
-            <th>
+            <th class="sortable-header" (click)="onSort('experience')" [attr.aria-sort]="sortColumn === 'experience' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
                 Experience
+                @if (sortColumn === "experience" && sortDirection === "asc"){
+                    <span><i class="bi bi-caret-up-fill"></i></span>
+                }
+                @else if (sortColumn === "experience" && sortDirection === "desc"){
+                    <span><i class="bi bi-caret-down-fill"></i></span>
+                }    
             </th>
-            <th>
+            <th class="sortable-header" (click)="onSort('basicSalary')" [attr.aria-sort]="sortColumn === 'basicSalary' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
                 Basic Salary
+                @if (sortColumn === "basicSalary" && sortDirection === "asc"){
+                    <span><i class="bi bi-caret-up-fill"></i></span>
+                }
+                @else if (sortColumn === "basicSalary" && sortDirection === "desc"){
+                    <span><i class="bi bi-caret-down-fill"></i></span>
+                }    
             </th>
             <th class="actions-column">Actions</th>
         </tr>
