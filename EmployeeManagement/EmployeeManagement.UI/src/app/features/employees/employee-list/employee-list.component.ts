@@ -113,7 +113,6 @@ export class EmployeeListComponent implements OnInit {
           this.showConfirmationPopup = false;
         },
         error:(err)=>{
-          this.toastService.show("Failed to Delete Employee. Please try again", 'error')
           console.log(err);
         }
       })

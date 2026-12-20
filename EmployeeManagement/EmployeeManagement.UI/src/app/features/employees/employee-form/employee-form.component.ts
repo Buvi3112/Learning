@@ -94,7 +94,6 @@ export class EmployeeFormComponent{
       },
       error : (err) => {
         console.log(err);
-        this.toastService.show("Failed to save Employee. please try again " , 'error');
       },
     })
   }
@@ -108,7 +107,6 @@ export class EmployeeFormComponent{
       },
       error : (err) => {
         console.log(err);
-        this.toastService.show("Failed to save Employee. please try again", 'error');
       },
     })
   }
