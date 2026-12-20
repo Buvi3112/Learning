@@ -124,6 +124,6 @@
 
 }
 
-@if (deleteErrorMessage.trim() !== ''){
-    <p>{{deleteErrorMessage}}</p>
+@if (showConfirmationPopup){
+    <app-confirm-dialog [title]="title" [message]="message" (confirm)="onConfirmDelete()" (cancel)="onCancelDelete()"></app-confirm-dialog>
 }

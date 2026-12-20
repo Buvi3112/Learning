@@ -5,3 +5,6 @@
         <router-outlet></router-outlet>
     </main>
 </div>
+@if (showToastNotification){
+    <app-toast-notification [message]="message" [notificationType]="notificationType" (close)="onClose()"></app-toast-notification>
+}

@@ -2,20 +2,23 @@ import { Component, computed, inject, OnInit } from '@angular/core';
 import { EmployeeService } from '../../../core/services/employee.service';
 import { CreateEmployee, Employee } from '../../../models/employee.model';
 import { RouterLink } from '@angular/router';
+import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-dialog.component';
+import { ToastNotificationComponent } from '../../../shared/toast-notification/toast-notification.component';
+import { NotificationType, ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-employee-list',
-  imports: [RouterLink],
+  imports: [RouterLink, ConfirmDialogComponent],
   templateUrl: './employee-list.component.html',
   styleUrl: './employee-list.component.css'
 })
 export class EmployeeListComponent implements OnInit {
 
   private employeeService = inject(EmployeeService);
+  toastService = inject(ToastService);
   employees: Employee[] = [];
   loading: boolean = false;
   errorMessage: string = '';
-  deleteErrorMessage: string = '';
   searchText: string='';
   filteredEmployees:Employee[]=[];
   selectedDepartment:string="All Departments";
@@ -26,6 +29,10 @@ export class EmployeeListComponent implements OnInit {
   totalPages = 0;
   sortColumn:string="";
   sortDirection:'asc'|'desc' = 'asc';
+  title="Delete Employee";
+  message="Are you sure you want to delete the Employee data ?";
+  showConfirmationPopup:boolean=false;
+  deleteEmployee:number|null=null;
 
   getEmployees(){
     this.employeeService.getEmployees().subscribe({
@@ -92,18 +99,31 @@ export class EmployeeListComponent implements OnInit {
   }
 
   onDeleteEmployee(id : number){
-    const confirmDelete = confirm("Are you sure you want to delete employee : " + id);
-    if (confirmDelete){
-      this.employeeService.deleteEmployee(id).subscribe({
+    this.showConfirmationPopup = true;
+    this.deleteEmployee = id;
+  }
+
+  onConfirmDelete(){
+    if (this.deleteEmployee !== null){
+      this.employeeService.deleteEmployee(this.deleteEmployee).subscribe({
         next: (data) => {
           this.getEmployees();
+          this.toastService.show("Changes applied Successfully", 'success')
+          this.deleteEmployee = null;
+          this.showConfirmationPopup = false;
         },
         error:(err)=>{
-          this.deleteErrorMessage = err.error.message || "Unable to Delete Employee";
+          this.toastService.show("Failed to Delete Employee. Please try again", 'error')
           console.log(err);
         }
       })
     }
+    
+  }
+
+  onCancelDelete(){
+    this.showConfirmationPopup = false;
+    this.deleteEmployee = null;
   }
 
   onSort(col:string){
@@ -122,5 +142,6 @@ export class EmployeeListComponent implements OnInit {
     }
     this.calculatePaginatedEmployee();
   }
+
 
 }

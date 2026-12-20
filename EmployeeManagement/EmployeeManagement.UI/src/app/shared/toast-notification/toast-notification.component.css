@@ -1,0 +1,60 @@
+:host {
+    z-index: 1000;
+    display: flex;
+    align-items: start;
+    position: fixed;
+    top: 20px;
+    right: 20px;
+}
+
+section {
+    width: 100%;
+    max-width: 400px;
+    padding: 12px;
+    border-radius: 10px;
+    height: 43px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    gap:50px;
+    justify-content: space-between;
+}
+
+p {
+    margin: 0;
+    line-height: 1.4;
+}
+
+.success {
+    background-color: rgb(112, 247, 112);
+    color: darkgreen;
+}
+
+.info {
+    background-color: rgb(54, 104, 242);
+    color: white;
+}
+
+.warning {
+    background-color: rgb(228, 228, 19);
+    color: brown;
+}
+
+.error {
+    background-color: rgb(245, 64, 76);
+    color: white;
+}
+
+section button {
+    align-items: start;
+    text-align: right;
+    position: relative;
+    border: none;
+    background-color: transparent;
+}
+
+section button:hover {
+    background-color: azure;
+}
+
+

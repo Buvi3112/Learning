@@ -3,6 +3,8 @@ import { NonNullableFormBuilder, AbstractControl, FormControl, FormGroup, Reacti
 import { EmployeeService } from '../../../core/services/employee.service';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CreateEmployee, Employee } from '../../../models/employee.model';
+import { ToastNotificationComponent } from '../../../shared/toast-notification/toast-notification.component';
+import { ToastService } from '../../../core/services/toast.service';
 
 export const checkValidExperience : ValidatorFn = (
     group : AbstractControl
@@ -23,10 +25,10 @@ export const checkValidExperience : ValidatorFn = (
   styleUrl: './employee-form.component.css'
 })
 export class EmployeeFormComponent{
-  showSuccessMessage = false;
   private formBuilder = inject(NonNullableFormBuilder);
   private employeeService = inject(EmployeeService);
   private activatedRoute = inject(ActivatedRoute);
+  private toastService = inject(ToastService);
   private route = inject(Router);
   employeeId : number | null = null;
   isEditMode = false;
@@ -86,15 +88,13 @@ export class EmployeeFormComponent{
     }
     this.employeeService.updateEmployee(newEmployee).subscribe({
       next : (data) => {
-        this.showSuccessMessage = true;
-        setTimeout(() => {
-          this.showSuccessMessage = false;
-          this.employeeForm.reset();
-          this.route.navigate(['/employees']);
-        }, 3000)
+        this.employeeForm.reset();
+        this.route.navigate(['/employees']);
+        this.toastService.show("Changes Updated Successfully", 'success');
       },
       error : (err) => {
         console.log(err);
+        this.toastService.show("Failed to save Employee. please try again " , 'error');
       },
     })
   }
@@ -102,15 +102,13 @@ export class EmployeeFormComponent{
   addEmployee(employee:CreateEmployee){
     this.employeeService.addEmployee(employee).subscribe({
       next : (data) => {
-        this.showSuccessMessage = true;
-        setTimeout(() => {
-          this.showSuccessMessage = false;
-          this.employeeForm.reset();
-          this.route.navigate(['/employees']);
-        }, 3000)   
+        this.employeeForm.reset();
+        this.route.navigate(['/employees']);
+        this.toastService.show("Changes Added Successfully", 'success'); 
       },
       error : (err) => {
         console.log(err);
+        this.toastService.show("Failed to save Employee. please try again", 'error');
       },
     })
   }
@@ -146,7 +144,6 @@ export class EmployeeFormComponent{
   }
 
   onCancel() {
-    this.showSuccessMessage = false;
     this.employeeForm.reset();
     this.route.navigate(['/employees']);
   }
