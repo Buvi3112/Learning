@@ -106,8 +106,8 @@ export class DashboardComponent implements OnInit {
 
   ngOnInit(): void {
     this.employeeService.getEmployees().subscribe({
-      next: (emp) => {
-        this.employees.set(emp);
+      next: (response) => {
+        this.employees.set(response.data.employees);
       },
       error: (err) =>{
         console.log(err);

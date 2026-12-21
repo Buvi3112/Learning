@@ -5,7 +5,18 @@ namespace EmployeeManagement.API.Interfaces
 {
     public interface IEmployeeService
     {
-        Task<List<EmployeeResponseDto>> GetAllEmployeesAsync();
+        Task<ServiceResult<PaginationEmployeeDto>> GetAllEmployeesAsync(
+            int pageNumber, 
+            int pageSize, 
+            string searchText,
+            string department,
+            string sortColumn,
+            string sortDirection);
+
+        Task<ServiceResult<PaginationEmployeeDto>> GetEmployeesForExportAsync(
+            string searchText,
+            string department
+            );
 
         Task<EmployeeResponseDto?> GetEmployeeByIdAsync(int id);
 
@@ -14,6 +25,8 @@ namespace EmployeeManagement.API.Interfaces
         Task<ServiceResult<EmployeeResponseDto>> UpdateEmployeeAsync(int id, UpdateEmployeeDto employeeDto);
 
         Task<ServiceResult<bool>> DeleteEmployeeAsync(int id);
+
+        Task<ServiceResult<List<string>>> GetDepartmentsAsync();
 
         bool IsValidExperience(Employee employee);
         

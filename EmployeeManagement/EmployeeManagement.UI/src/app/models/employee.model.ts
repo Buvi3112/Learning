@@ -14,3 +14,18 @@ export interface CreateEmployee{
     experience : number;
     basicSalary : number;
 }
+
+export interface PaginationEmployee{
+    employees:Employee[],
+    totalRecordCount:number,
+    currentPageNumber:number,
+    pageSize:number,
+    totalPages:number
+}
+
+export interface ServiceResult<T>{
+    success: boolean;
+    errorMessage: string | null;
+    data: T;
+    statusCode: number;
+}

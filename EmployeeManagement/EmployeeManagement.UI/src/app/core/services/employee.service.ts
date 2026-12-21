@@ -1,7 +1,7 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { CreateEmployee, Employee } from '../../models/employee.model';
+import { CreateEmployee, Employee, PaginationEmployee, ServiceResult } from '../../models/employee.model';
 
 @Injectable({
   providedIn: 'root'
@@ -12,8 +12,15 @@ export class EmployeeService {
 
   private apiUrl = 'https://localhost:7212/api/Employees';
 
-  getEmployees() : Observable<Employee[]>{
-    return this.http.get<Employee[]>(this.apiUrl);
+  getEmployees(pageNumber:number=1, pageSize:number=5, searchText:string="", department:string="All Departments", sortColumn:string="id", sortDirection:string="asc") : Observable<ServiceResult<PaginationEmployee>>{
+    let params = new HttpParams()
+      .set('pageNumber', pageNumber)
+      .set('pageSize', pageSize)
+      .set('searchText', searchText)
+      .set('department', department)
+      .set('sortColumn', sortColumn)
+      .set('sortDirection', sortDirection)
+    return this.http.get<ServiceResult<PaginationEmployee>>(this.apiUrl, {params});
   }
   
   addEmployee(employee:CreateEmployee) : Observable<Employee>{
@@ -30,5 +37,9 @@ export class EmployeeService {
 
   deleteEmployee(id:number):Observable<boolean>{
     return this.http.delete<boolean>(this.apiUrl+"/"+id);
+  }
+
+  getDepartments():Observable<ServiceResult<string[]>>{
+    return this.http.get<ServiceResult<string[]>>(this.apiUrl+"/departments");
   }
 }

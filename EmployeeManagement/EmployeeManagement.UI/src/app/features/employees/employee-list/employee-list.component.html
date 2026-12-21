@@ -127,3 +127,7 @@
 @if (showConfirmationPopup){
     <app-confirm-dialog [title]="title" [message]="message" (confirm)="onConfirmDelete()" (cancel)="onCancelDelete()"></app-confirm-dialog>
 }
+
+@if (departmentErrorMessage !== ''){
+    <p>{{departmentErrorMessage}}</p>
+}

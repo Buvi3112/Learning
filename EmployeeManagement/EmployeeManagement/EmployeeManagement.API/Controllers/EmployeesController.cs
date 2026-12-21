@@ -1,4 +1,5 @@
-﻿using EmployeeManagement.API.DTOs;
+﻿using EmployeeManagement.API.Common;
+using EmployeeManagement.API.DTOs;
 using EmployeeManagement.API.Interfaces;
 using EmployeeManagement.API.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -16,17 +17,23 @@ namespace EmployeeManagement.API.Controllers
             _employeeService = employeeService;
         }
 
-        private static readonly List<Employee> employees =
-                [
-                    new () { Id=1, Name="David", Age=28, Department="IT", Experience=4.5m , BasicSalary=45000m},
-                    new () { Id=2, Name="John", Age=32, Department="HR", Experience=7m , BasicSalary=55000m},
-                    new () { Id=3, Name="Sarah", Age=25, Department="Finance", Experience=2.5m , BasicSalary=35000m}
-                ];
-
         [HttpGet]
-        public async Task<IActionResult> GetAllEmployees()
+        public async Task<IActionResult> GetAllEmployees(
+            [FromQuery] int pageNumber = 1,
+            [FromQuery] int pageSize = 5,
+            [FromQuery] string searchText = "",
+            [FromQuery] string department = "All Departments",
+            [FromQuery] string sortColumn = "id",
+            [FromQuery] string sortDirection = "asc")
         {
-            return Ok(await _employeeService.GetAllEmployeesAsync());
+            var result = await _employeeService.GetAllEmployeesAsync(pageNumber, pageSize, searchText, department, sortColumn, sortDirection);
+            if (result.Success)
+            {
+                return Ok(result);
+            }
+            else {
+                return BadRequest(result.ErrorMessage);
+            }
         }
 
         [HttpGet("{id}")]
@@ -65,13 +72,19 @@ namespace EmployeeManagement.API.Controllers
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteEmployee(int id) { 
+        public async Task<IActionResult> DeleteEmployee(int id) {
             var result = await _employeeService.DeleteEmployeeAsync(id);
             if (result.Success)
             {
                 return Ok(result.Data);
             }
             return StatusCode(result.StatusCode, result.ErrorMessage);
+        }
+
+        [HttpGet("departments")]
+        public async Task<IActionResult> GetDepartmentsAsync() { 
+            var result = await _employeeService.GetDepartmentsAsync();
+            return result.Success ? Ok(result) : BadRequest(result.ErrorMessage);
         }
     }
 }
