@@ -42,4 +42,18 @@ export class EmployeeService {
   getDepartments():Observable<ServiceResult<string[]>>{
     return this.http.get<ServiceResult<string[]>>(this.apiUrl+"/departments");
   }
+
+  getEmployeesForExport(searchText:string="", department:string="All Departments") : Observable<ServiceResult<Employee[]>>{
+    let params = new HttpParams()
+      .set('searchText', searchText)
+      .set('department', department)
+    return this.http.get<ServiceResult<Employee[]>>(this.apiUrl+"/Export", {params});
+  }
+
+  downloadExcel(searchText:string="", department:string="All Departments") : Observable<Blob>{
+    let params = new HttpParams()
+      .set('searchText', searchText)
+      .set('department', department)
+    return this.http.get(this.apiUrl+"/Export-Excel", {params, responseType:'blob'});
+  }
 }

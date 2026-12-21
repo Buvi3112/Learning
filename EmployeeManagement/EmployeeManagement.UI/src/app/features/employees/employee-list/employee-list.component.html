@@ -14,6 +14,18 @@
     </select>
 </div>
 
+<div class="export-actions">
+  <button type="button" class="btn-export btn-csv" (click)="exportToCsv()">
+    <i class="bi bi-filetype-csv"></i>
+    Download Filtered List
+  </button>
+
+  <button type="button" class="btn-export btn-excel" (click)="exportToExcel()">
+    <i class="bi bi-file-earmark-excel"></i>
+    Download Employee List
+  </button>
+</div>
+
 @if (loading){
     <p>Loading Employees...</p>
 }@else if (errorMessage.trim() !== ''){

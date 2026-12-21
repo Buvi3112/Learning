@@ -13,7 +13,12 @@ namespace EmployeeManagement.API.Interfaces
             string sortColumn,
             string sortDirection);
 
-        Task<ServiceResult<PaginationEmployeeDto>> GetEmployeesForExportAsync(
+        Task<ServiceResult<List<EmployeeResponseDto>>> GetEmployeesForExportAsync(
+            string searchText,
+            string department
+            );
+
+        Task<ServiceResult<byte[]>> ExportEmployeesToExcelAsync(
             string searchText,
             string department
             );

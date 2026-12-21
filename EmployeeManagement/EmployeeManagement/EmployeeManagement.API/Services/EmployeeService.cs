@@ -1,4 +1,5 @@
-﻿using EmployeeManagement.API.Common;
+﻿using ClosedXML.Excel;
+using EmployeeManagement.API.Common;
 using EmployeeManagement.API.Data;
 using EmployeeManagement.API.DTOs;
 using EmployeeManagement.API.Interfaces;
@@ -23,6 +24,23 @@ namespace EmployeeManagement.API.Services
             return employee.Experience <= maxExperience;
         }
 
+        public IQueryable<Employee> GetQueryForEmployees(string searchText, string department) 
+        {
+            IQueryable<Employee> query = _context.Employees.AsQueryable();
+            if (!string.IsNullOrWhiteSpace(searchText))
+            {
+                searchText = searchText.Trim();
+                query = query.Where(emp =>
+                emp.Department.Contains(searchText) ||
+                emp.Name.Contains(searchText));
+            }
+            if (!string.IsNullOrWhiteSpace(department) && department != "All Departments")
+            {
+                query = query.Where(emp => emp.Department.ToLower() == department.ToLower());
+            }
+            return query;
+        }
+
         public async Task<ServiceResult<PaginationEmployeeDto>> GetAllEmployeesAsync(
             int pageNumber, 
             int pageSize,
@@ -33,16 +51,7 @@ namespace EmployeeManagement.API.Services
         {
             if (pageNumber >= 1 && (pageSize >= 1 && pageSize <= 100))
             {
-                IQueryable<Employee> query = _context.Employees.AsQueryable();
-                if (!string.IsNullOrWhiteSpace(searchText)) { 
-                    searchText = searchText.Trim();
-                    query = query.Where(emp =>
-                    emp.Department.Contains(searchText) ||
-                    emp.Name.Contains(searchText));
-                }
-                if (!string.IsNullOrWhiteSpace(department) && department != "All Departments") {
-                    query = query.Where(emp => emp.Department.ToLower() == department.ToLower());
-                }
+                IQueryable<Employee> query = GetQueryForEmployees(searchText, department);
                 var totalRecord = await query.CountAsync();
                 var isDescending = string.Equals(sortDirection?.Trim(),
                     "desc",
@@ -103,6 +112,103 @@ namespace EmployeeManagement.API.Services
                     Success = false,
                     StatusCode = 400,
                     ErrorMessage = "Invalid pagination parameters. Page number must be at least 1 and page size must be between 1 and 100."
+                };
+            }
+        }
+
+        public async Task<ServiceResult<List<EmployeeResponseDto>>> GetEmployeesForExportAsync(
+            string searchText,
+            string department)
+        {
+            try {
+                IQueryable<Employee> query = GetQueryForEmployees(searchText, department);
+                var employeeResponse = await query
+                    .Select(emp => new EmployeeResponseDto
+                    {
+                        Id = emp.Id,
+                        Name = emp.Name,
+                        Department = emp.Department,
+                        Experience = emp.Experience,
+                        Age = emp.Age,
+                        BasicSalary = emp.BasicSalary,
+                    })
+                    .ToListAsync();
+                return new ServiceResult<List<EmployeeResponseDto>>
+                {
+                    Success = true,
+                    StatusCode = 200,
+                    Data = employeeResponse
+                }; 
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to retrieve employees for export.");
+                return new ServiceResult<List<EmployeeResponseDto>>
+                {
+                    Success = false,
+                    StatusCode = 500,
+                    ErrorMessage = "Unable to retrieve Employees."
+                };
+            }
+        }
+
+        public async Task<ServiceResult<byte[]>> ExportEmployeesToExcelAsync(
+            string searchText,
+            string department
+            )
+        {
+            try
+            {
+                IQueryable<Employee> query = GetQueryForEmployees(searchText, department);
+                var employeeResponse = await query
+                    .Select(emp => new EmployeeResponseDto
+                    {
+                        Id = emp.Id,
+                        Name = emp.Name,
+                        Department = emp.Department,
+                        Experience = emp.Experience,
+                        Age = emp.Age,
+                        BasicSalary = emp.BasicSalary,
+                    })
+                    .ToListAsync();
+
+                using var workBook = new XLWorkbook();
+                var workSheet = workBook.Worksheets.Add("Employees");
+
+                string[] headers = ["Id", "Name", "Age", "Department", "Experience", "BasicSalary"];
+                for (int col = 0; col < headers.Length; col++) {
+                    var cell = workSheet.Cell(1, col + 1);
+                    cell.Value = headers[col];
+                    cell.Style.Font.Bold = true;
+                    cell.Style.Font.Italic = true;
+                    cell.Style.Fill.BackgroundColor = XLColor.DarkBrown;
+                    cell.Style.Font.FontColor = XLColor.White;
+                }
+
+                workSheet.Cell(2, 1).InsertData(employeeResponse);
+                workSheet.Column(5).Style.NumberFormat.Format = "0.00";
+                workSheet.Column(6).Style.NumberFormat.Format = "#,##0.00";
+
+                workSheet.Columns().AdjustToContents();
+
+                using var stream = new MemoryStream();
+                workBook.SaveAs(stream);
+                byte[] excelData = stream.ToArray();
+                return new ServiceResult<byte[]>
+                {
+                    StatusCode = 200,
+                    Success = true,
+                    Data = excelData
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to retrieve employees for export.");
+                return new ServiceResult<byte[]>
+                {
+                    Success = false,
+                    StatusCode = 500,
+                    ErrorMessage = "Unable to retrieve Employees."
                 };
             }
         }
@@ -253,7 +359,7 @@ namespace EmployeeManagement.API.Services
                 return new ServiceResult<List<string>>
                 {
                     Success = false,
-                    StatusCode = 400,
+                    StatusCode = 500,
                     ErrorMessage = "Unable to retrieve departments."
                 };
             }

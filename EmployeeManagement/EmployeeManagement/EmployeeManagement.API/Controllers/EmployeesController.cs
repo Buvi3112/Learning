@@ -31,7 +31,8 @@ namespace EmployeeManagement.API.Controllers
             {
                 return Ok(result);
             }
-            else {
+            else
+            {
                 return BadRequest(result.ErrorMessage);
             }
         }
@@ -55,7 +56,8 @@ namespace EmployeeManagement.API.Controllers
                          value: result.Data
                          );
             }
-            else {
+            else
+            {
                 return BadRequest(result.ErrorMessage);
             }
         }
@@ -72,7 +74,8 @@ namespace EmployeeManagement.API.Controllers
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteEmployee(int id) {
+        public async Task<IActionResult> DeleteEmployee(int id)
+        {
             var result = await _employeeService.DeleteEmployeeAsync(id);
             if (result.Success)
             {
@@ -82,9 +85,37 @@ namespace EmployeeManagement.API.Controllers
         }
 
         [HttpGet("departments")]
-        public async Task<IActionResult> GetDepartmentsAsync() { 
+        public async Task<IActionResult> GetDepartmentsAsync()
+        {
             var result = await _employeeService.GetDepartmentsAsync();
-            return result.Success ? Ok(result) : BadRequest(result.ErrorMessage);
+            return result.Success ? Ok(result) : StatusCode(result.StatusCode, result);
+        }
+
+        [HttpGet("Export")]
+        public async Task<IActionResult> GetEmployeesForExportAsync(
+            [FromQuery] string searchText = "",
+            [FromQuery] string department = "All Departments")
+        {
+            var result = await _employeeService.GetEmployeesForExportAsync(searchText, department);
+            return result.Success ? Ok(result) : StatusCode(result.StatusCode, result);
+        }
+
+        [HttpGet("Export-Excel")]
+        public async Task<IActionResult> ExportEmployeesToExcelAsync(
+            [FromQuery] string searchText = "",
+            [FromQuery] string department = "All Departments"
+            )
+        {
+            var result = await _employeeService.ExportEmployeesToExcelAsync(searchText, department);
+            if (result.Success && result.Data != null) {
+                return File(result.Data,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    "Employees.xlsx"
+                    );
+            }
+            else {
+                return StatusCode(result.StatusCode, result);
+            }
         }
     }
 }

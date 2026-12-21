@@ -150,3 +150,58 @@
     cursor: pointer;
     user-select: none;
 }
+
+.export-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+
+.btn-export {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-csv {
+  background-color: #198754;
+}
+
+.btn-csv:hover {
+  background-color: #146c43;
+}
+
+.btn-excel {
+  background-color: #217346;
+}
+
+.btn-excel:hover {
+  background-color: #185c37;
+}
+
+.btn-export:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 576px) {
+  .export-actions {
+    justify-content: stretch;
+  }
+
+  .btn-export {
+    flex: 1;
+  }
+}

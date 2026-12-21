@@ -4,7 +4,7 @@ import { Employee, PaginationEmployee, ServiceResult } from '../../../models/emp
 import { RouterLink } from '@angular/router';
 import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { ToastService } from '../../../core/services/toast.service';
-import { catchError, debounce, of, startWith, Subject, switchMap, tap, timer } from 'rxjs';
+import { catchError, debounce, finalize, of, startWith, Subject, switchMap, tap, timer } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 type EmployeeListEvents = | {type : 'initial'} |
@@ -24,7 +24,6 @@ export class EmployeeListComponent implements OnInit {
   private employeeService = inject(EmployeeService);
   private toastService = inject(ToastService);
   private destroyDef = inject(DestroyRef);
-
   employees: Employee[] = [];
   loading: boolean = false;
   errorMessage: string = '';
@@ -44,6 +43,8 @@ export class EmployeeListComponent implements OnInit {
   message="Are you sure you want to delete the Employee data ?";
   showConfirmationPopup:boolean=false;
   deleteEmployee:number|null=null;
+  employeesToExport:Employee[]=[];
+  exportLoading=false;
   private searchSubject = new Subject<EmployeeListEvents>();
 
   loadDepartments(){
@@ -179,5 +180,81 @@ export class EmployeeListComponent implements OnInit {
     this.searchSubject.next({type:'sort', column:this.sortColumn, direction:this.sortDirection})
   }
 
+  convertToCSV(){
+    const headers: (keyof Employee)[] = ['id','name',	'age','department','experience','basicSalary'];
+    const header_row = ['Id','Name','Age','Department','Experience','BasicSalary'].join(',');
+
+    const rows = this.employeesToExport.map((emp) => 
+      headers.map((field) => {
+        const value = emp[field] ?? '';
+        const escap = String(value).replace(/"/g, '""');
+        return `"${escap}"`;
+      }).join(',')
+    )
+    return [header_row, ...rows].join('\n');
+  }
+
+  downloadCSV(){
+    const csvContent = this.convertToCSV();
+
+    const blob = new Blob(['\uFeFF'+csvContent], {type:'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = "employees.csv";
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+
+  exportToCsv(){
+    this.exportLoading =true;
+    this.employeeService.getEmployeesForExport(this.searchText, this.selectedDepartment)
+      .pipe(
+        finalize(() => {
+          this.exportLoading=false;
+        })
+      )
+      .subscribe({
+        next: (response) =>{
+          if (response.success && response.data) {
+            this.employeesToExport = response.data;
+            this.downloadCSV();
+          } else {
+            this.errorMessage = response.errorMessage || 'Unable to retrieve export data.';
+          }
+        },
+        error:(err)=>{
+          this.errorMessage = "unable to Download Exported Data"
+        }
+      });
+  }
+
+  exportToExcel(){
+    this.exportLoading = true;
+    this.employeeService.downloadExcel(this.searchText, this.selectedDepartment)
+      .pipe(
+        finalize(() => {
+          this.exportLoading = false;
+        })
+      )
+      .subscribe({
+        next:(blob) => {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = "Employees.xlsx";
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+
+          setTimeout(() => URL.revokeObjectURL(url), 0);
+        },
+        error:(err) => {
+          this.errorMessage = "unable to Download Exported Data"
+        }
+      })
+  }
 
 }
