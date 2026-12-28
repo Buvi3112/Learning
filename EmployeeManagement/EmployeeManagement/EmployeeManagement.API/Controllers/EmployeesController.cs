@@ -2,12 +2,14 @@
 using EmployeeManagement.API.DTOs;
 using EmployeeManagement.API.Interfaces;
 using EmployeeManagement.API.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EmployeeManagement.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class EmployeesController : ControllerBase
     {
         private readonly IEmployeeService _employeeService;
@@ -18,6 +20,7 @@ namespace EmployeeManagement.API.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "Admin,Employee")]
         public async Task<IActionResult> GetAllEmployees(
             [FromQuery] int pageNumber = 1,
             [FromQuery] int pageSize = 5,
@@ -38,6 +41,7 @@ namespace EmployeeManagement.API.Controllers
         }
 
         [HttpGet("{id}")]
+        [Authorize(Roles = "Admin,Employee")]
         public async Task<IActionResult> GetEmployeeById(int id)
         {
             var emp = await _employeeService.GetEmployeeByIdAsync(id);
@@ -45,6 +49,7 @@ namespace EmployeeManagement.API.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> CreateEmployees([FromBody] CreateEmployeeDto createEmployeeDto)
         {
             var result = await _employeeService.AddEmployeeAsync(createEmployeeDto);
@@ -63,6 +68,7 @@ namespace EmployeeManagement.API.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> UpdateEmployee(int id, UpdateEmployeeDto employeeDto)
         {
             var result = await _employeeService.UpdateEmployeeAsync(id, employeeDto);
@@ -74,6 +80,7 @@ namespace EmployeeManagement.API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteEmployee(int id)
         {
             var result = await _employeeService.DeleteEmployeeAsync(id);
@@ -85,6 +92,7 @@ namespace EmployeeManagement.API.Controllers
         }
 
         [HttpGet("departments")]
+        [Authorize(Roles = "Admin,Employee")]
         public async Task<IActionResult> GetDepartmentsAsync()
         {
             var result = await _employeeService.GetDepartmentsAsync();
@@ -92,6 +100,7 @@ namespace EmployeeManagement.API.Controllers
         }
 
         [HttpGet("Export")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetEmployeesForExportAsync(
             [FromQuery] string searchText = "",
             [FromQuery] string department = "All Departments")
@@ -101,6 +110,7 @@ namespace EmployeeManagement.API.Controllers
         }
 
         [HttpGet("Export-Excel")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> ExportEmployeesToExcelAsync(
             [FromQuery] string searchText = "",
             [FromQuery] string department = "All Departments"

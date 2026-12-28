@@ -11,10 +11,10 @@ namespace EmployeeManagement.API.Services
 {
     public class EmployeeService : IEmployeeService
     {
-        private readonly ApplicationDbContext _context;
+        private readonly EmployeeDbContext _context;
         private readonly ILogger<EmployeeService> _logger;
 
-        public EmployeeService(ApplicationDbContext context, ILogger<EmployeeService> logger) { 
+        public EmployeeService(EmployeeDbContext context, ILogger<EmployeeService> logger) { 
             _context = context;
             _logger = logger;
         }
