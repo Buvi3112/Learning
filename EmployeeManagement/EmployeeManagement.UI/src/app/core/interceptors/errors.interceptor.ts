@@ -18,9 +18,6 @@ export const errorsInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(
     catchError((error:HttpErrorResponse) => {
       const errorMessage = errorTables[error.status] !== undefined ? errorTables[error.status] : 'An unexpected error occurred. Please try again.';
-      console.log(error.status)
-      console.log(error.message)
-      console.log(errorMessage);
       toastService.show(errorMessage, "error");
       return throwError(() => error);
 

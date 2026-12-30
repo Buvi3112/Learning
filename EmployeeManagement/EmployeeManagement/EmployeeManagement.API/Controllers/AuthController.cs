@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
+using System.Security.Claims;
 
 namespace EmployeeManagement.API.Controllers
 {
@@ -87,6 +88,18 @@ namespace EmployeeManagement.API.Controllers
             {
                 message = "You are authenticated!",
                 userName = User.Identity?.Name
+            });
+        }
+
+        [HttpGet("Me")]
+        [Authorize]
+        public IActionResult GetUserData() {
+            return Ok(new
+            {
+                UserId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value,
+                UserName = User.Identity?.Name,
+                Roles = User.Claims.Where(c => c.Type == ClaimTypes.Role)
+                    .Select(c => c.Value).ToList()
             });
         }
     }

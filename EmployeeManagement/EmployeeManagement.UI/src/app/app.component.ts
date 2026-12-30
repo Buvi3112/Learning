@@ -8,7 +8,7 @@ import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, HeaderComponent, SidebarComponent, ToastNotificationComponent],
+  imports: [RouterOutlet, ToastNotificationComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })

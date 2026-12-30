@@ -5,9 +5,82 @@
     padding: 15px 25px;
     background-color: #1e293b;
     color: white;
+    gap: 15px;
 }
 
 .header h2 {
     margin: 0;
     font-size: 22px;
+}
+
+.header-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+}
+
+.header-role {
+    border: 2px solid rgb(113, 124, 239);
+    border-radius: 30px;
+    background-color: white;
+    color: blue;
+    padding: 5px 10px;
+}
+
+.header-user > span:first-child {
+    cursor: pointer;
+}
+
+.user-menu {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    width: 220px;
+    background-color: white;
+    color: #1e293b;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    z-index: 1000;
+    padding: 15px;
+}
+
+.user-info {
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 12px;
+    margin-bottom: 15px;
+}
+
+.user-info h3 {
+    font-size: 20px;
+    margin: 0 0 8px;
+}
+
+.user-info p {
+    font-size: 14px;
+    margin: 0;
+}
+
+.user-logout i{
+    color: red;
+}
+
+.user-logout {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 6px;
+}
+
+.user-logout button {
+    cursor: pointer;
+    border: none;
+    background-color: transparent;
+    font-size: 16px;
+    padding: 0;
+}
+
+.user-logout:hover {
+    background-color: #f1f5f9;
 }
