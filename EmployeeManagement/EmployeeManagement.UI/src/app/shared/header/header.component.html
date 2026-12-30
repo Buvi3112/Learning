@@ -3,23 +3,31 @@
         <h2>Employee Management</h2>
     </div>
 
+    @if (userData$ | async; as userData) {
     <div class="header-user">
-        <span (click)="showUserMenu = !showUserMenu"><i class="bi bi-person-circle"></i>  {{userData?.userName ?? 'User'}} <i class="bi bi-caret-down-fill"></i></span>
-        @if (showUserMenu){
+        <span (click)="showUserMenu = !showUserMenu">
+            <i class="bi bi-person-circle"></i>
+            {{ userData.userName }}
+            <i class="bi bi-caret-down-fill"></i>
+        </span>
+
+        <span class="header-role">
+            {{ userData.roles[0] }}
+        </span>
+
+        @if (showUserMenu) {
             <div class="user-menu">
                 <div class="user-info">
-                    <h3>
-                        <i class="bi bi-person-circle"></i>
-                        {{userData?.userName ?? 'User'}}
-                    </h3>
-                    <p>{{userData?.roles?.[0]}}</p>
+                    <h3>{{ userData.userName }}</h3>
+                    <p>{{ userData.roles[0] }}</p>
                 </div>
+
                 <div class="user-logout">
                     <i class="bi bi-box-arrow-left"></i>
                     <button type="button" (click)="onLogout()">Logout</button>
                 </div>
             </div>
         }
-        <span class="header-role">  {{userData?.roles?.[0] ?? ''}}</span>
     </div>
+}
 </header>

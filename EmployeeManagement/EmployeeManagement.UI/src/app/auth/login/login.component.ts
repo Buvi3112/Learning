@@ -4,6 +4,9 @@ import { AuthService } from '../services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
 import { LoginRequest } from '../models/auth.model';
 import { Router } from '@angular/router';
+import { Store } from '@ngrx/store';
+import { AuthActions } from '../../store/auth/auth.actions';
+import { selectUser } from '../../store/auth/auth.selectors';
 
 @Component({
   selector: 'app-login',
@@ -16,6 +19,7 @@ export class LoginComponent {
   private route = inject(Router);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
+  private store = inject(Store);
   showPassword = false;
 
   loginForm = this.formBuilder.group({
@@ -26,20 +30,24 @@ export class LoginComponent {
   onFormSubmit(){
     if (this.loginForm.valid){
       const formValue = this.loginForm.getRawValue();
-      const user : LoginRequest = {
+      const loginRequest : LoginRequest = {
         userName : formValue.username,
         password : formValue.password
       }
-      this.authService.login(user).subscribe({
-        next: (data)=>{
-          this.toastService.show(data.message, 'success');
-          this.route.navigate(['main/dashboard'])
-        },
-        error: (err)=>{
-          this.toastService.show(err.error?.message ?? 'Login failed. Please try again', 'error');
-        }
-      }
+      this.store.dispatch(
+        AuthActions.login({loginRequest})
       )
+      
+      // this.authService.login(user).subscribe({
+      //   next: (data)=>{
+      //     this.toastService.show(data.message, 'success');
+      //     this.route.navigate(['main/dashboard'])
+      //   },
+      //   error: (err)=>{
+      //     this.toastService.show(err.error?.message ?? 'Login failed. Please try again', 'error');
+      //   }
+      // }
+      //)
     }
     else{
       this.loginForm.markAllAsTouched();

@@ -10,6 +10,8 @@ import { credentialsInterceptor } from './core/interceptors/credentials.intercep
 import { provideStore } from '@ngrx/store';
 import { provideEffects } from '@ngrx/effects';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
+import { AuthEffects } from './store/auth/auth.effects';
+import { authFeatureKey, reducer } from './store/auth/auth.reducer';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -22,8 +24,8 @@ export const appConfig: ApplicationConfig = {
     //   multi:true
     // }
     provideHttpClient(withInterceptors([errorsInterceptor, credentialsInterceptor])),
-    provideStore(),
-    provideEffects(),
+    provideStore({[authFeatureKey] : reducer}),
+    provideEffects(AuthEffects),
     provideStoreDevtools({ maxAge: 25, logOnly: !isDevMode() })
 ]
 };

@@ -1,7 +1,10 @@
+@let isAdmin = role$ | async;
 <header>
     <div class="header">
         <h2>Employee List</h2>
-        <button type="button" routerLink="/add-employee" class="add-employee-btn">Add Employee</button>
+            @if (isAdmin){
+                <button type="button" routerLink="/add-employee" class="add-employee-btn">Add Employee</button>
+            }
     </div>
 </header>
 
@@ -14,17 +17,19 @@
     </select>
 </div>
 
-<div class="export-actions">
-  <button type="button" class="btn-export btn-csv" (click)="exportToCsv()">
-    <i class="bi bi-filetype-csv"></i>
-    Download Filtered List
-  </button>
+@if (isAdmin){
+    <div class="export-actions">
+        <button type="button" class="btn-export btn-csv" (click)="exportToCsv()">
+            <i class="bi bi-filetype-csv"></i>
+            Download Filtered List
+        </button>
 
-  <button type="button" class="btn-export btn-excel" (click)="exportToExcel()">
-    <i class="bi bi-file-earmark-excel"></i>
-    Download Employee List
-  </button>
-</div>
+        <button type="button" class="btn-export btn-excel" (click)="exportToExcel()">
+            <i class="bi bi-file-earmark-excel"></i>
+            Download Employee List
+        </button>
+    </div>
+}
 
 @if (loading){
     <p>Loading Employees...</p>
@@ -85,7 +90,9 @@
                     <span><i class="bi bi-caret-down-fill"></i></span>
                 }    
             </th>
-            <th class="actions-column">Actions</th>
+            @if (isAdmin){
+                <th class="actions-column">Actions</th>
+            }
         </tr>
     </thead>
     <tbody class="table-body">
@@ -109,15 +116,17 @@
             <td>
                 {{emp.basicSalary}}
             </td>
-            <td class="actions-column">
-               <button class="action-btn edit-btn" [routerLink]="['/edit-employee', emp.id]" title="Edit">
-                    <i class="bi bi-pencil-square"></i>
-                </button>
+            @if (isAdmin){
+                <td class="actions-column">
+                    <button class="action-btn edit-btn" [routerLink]="['/edit-employee', emp.id]" title="Edit">
+                        <i class="bi bi-pencil-square"></i>
+                    </button>
 
-                <button class="action-btn delete-btn" (click)="onDeleteEmployee(emp.id)" title="Delete">
-                    <i class="bi bi-trash"></i>
-                </button>
-            </td>
+                    <button class="action-btn delete-btn" (click)="onDeleteEmployee(emp.id)" title="Delete">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </td>
+            }
         </tr>
     }
     </tbody>

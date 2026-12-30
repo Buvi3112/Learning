@@ -1,44 +1,30 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { UserData } from '../../auth/models/auth.model';
 import { AuthService } from '../../auth/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
 import { Router } from '@angular/router';
+import { Store } from '@ngrx/store';
+import { selectUser } from '../../store/auth/auth.selectors';
+import { AsyncPipe, JsonPipe } from '@angular/common';
+import { AuthActions } from '../../store/auth/auth.actions';
 
 @Component({
   selector: 'app-header',
-  imports: [],
+  imports: [AsyncPipe],
   templateUrl: './header.component.html',
   styleUrl: './header.component.css'
 })
-export class HeaderComponent implements OnInit{
+export class HeaderComponent {
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
   private route = inject(Router);
+  private store = inject(Store);
   errorMessage:string='';
-  userData : UserData | null = null;
   showUserMenu = false;
 
-  ngOnInit(): void {
-    this.authService.getCurrentUser().subscribe({
-      next:(data)=>{
-        this.userData = data;
-      },
-      error:(err)=>{
-
-      }
-    })
-  }
+  userData$ = this.store.select(selectUser);
 
   onLogout(){
-    this.authService.logout().subscribe({
-      next:(data)=>{
-        this.showUserMenu = false;
-        this.toastService.show(data.message, "success");
-        this.route.navigate(['/login']);
-      },
-      error:(err)=>{
-        this.toastService.show(err.error?.message ?? 'Logout failed. Please try again', 'error')
-      }
-    })
+    this.store.dispatch(AuthActions.logout());
   }
 }

@@ -6,6 +6,9 @@ import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-d
 import { ToastService } from '../../../core/services/toast.service';
 import { catchError, debounce, finalize, of, startWith, Subject, switchMap, tap, timer } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Store } from '@ngrx/store';
+import { selectIsAdmin } from '../../../store/auth/auth.selectors';
+import { AsyncPipe } from '@angular/common';
 
 type EmployeeListEvents = | {type : 'initial'} |
                             {type : 'search'; value:string} |
@@ -16,7 +19,7 @@ type EmployeeListEvents = | {type : 'initial'} |
 
 @Component({
   selector: 'app-employee-list',
-  imports: [RouterLink, ConfirmDialogComponent],
+  imports: [RouterLink, ConfirmDialogComponent, AsyncPipe],
   templateUrl: './employee-list.component.html',
   styleUrl: './employee-list.component.css'
 })
@@ -24,6 +27,7 @@ export class EmployeeListComponent implements OnInit {
   private employeeService = inject(EmployeeService);
   private toastService = inject(ToastService);
   private destroyDef = inject(DestroyRef);
+  private store = inject(Store);
   employees: Employee[] = [];
   loading: boolean = false;
   errorMessage: string = '';
@@ -46,6 +50,7 @@ export class EmployeeListComponent implements OnInit {
   employeesToExport:Employee[]=[];
   exportLoading=false;
   private searchSubject = new Subject<EmployeeListEvents>();
+  role$ = this.store.select(selectIsAdmin);
 
   loadDepartments(){
     this.employeeService.getDepartments().subscribe({
