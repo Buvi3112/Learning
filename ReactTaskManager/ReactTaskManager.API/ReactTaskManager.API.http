@@ -1,0 +1,6 @@
+@ReactTaskManager.API_HostAddress = http://localhost:5174
+
+GET {{ReactTaskManager.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
